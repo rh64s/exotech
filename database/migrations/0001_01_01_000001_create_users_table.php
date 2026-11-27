@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignId('role_id')->constrained('roles')->restrictOnDelete();
             $table->rememberToken();
             $table->boolean('blocked')->default(false);
+            $table->text('avatar_path')->nullable();
             $table->timestamps();
         });
 

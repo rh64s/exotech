@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\FrameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,8 +20,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['module_id', 'max_total_weight_g', 'max_power_output'])]
 class Frame extends Model
 {
+    /** @use HasFactory<FrameFactory> */
     use HasFactory;
 
+    /** @return HasMany<FrameSlot, $this> */
     public function slots(): HasMany
     {
         return $this->hasMany(FrameSlot::class);

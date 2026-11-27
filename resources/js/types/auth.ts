@@ -1,12 +1,11 @@
 export type User = {
-    id: number;
     name: string;
+    surname: string;
+    patronymic?: string;
+    phone?: string;
     email: string;
-    avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
+    role_name: string;
+    avatar_path?: string;
 };
 
 export type Auth = {

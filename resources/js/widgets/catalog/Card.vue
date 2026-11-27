@@ -102,10 +102,10 @@ function changeSaved(): void {
                             v-if="page.props.auth.user"
                             :href="storeScheme(frameId)"
                             as="button"
-                            class="module-card__link"
-                            >Создать сборку <Arrow></Arrow
+                            class="btn btn-primary"
+                            >Выбрать каркас <Arrow></Arrow
                         ></Link>
-                        <Link v-else :href="login()" class="module-card__link"
+                        <Link v-else :href="login()" class="btn btn-primary"
                             >Войти для сборки <Arrow></Arrow
                         ></Link>
                     </template>

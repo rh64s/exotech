@@ -28,11 +28,13 @@ class Scheme extends Model
     /** @use HasFactory<SchemeFactory> */
     use HasFactory;
 
+    /** @return BelongsTo<Frame, $this> */
     public function frame(): BelongsTo
     {
         return $this->belongsTo(Frame::class);
     }
 
+    /** @return HasMany<SchemeModule, $this> */
     public function installations(): HasMany
     {
         return $this->hasMany(SchemeModule::class);

@@ -2,9 +2,10 @@
 import { Link, usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { home, login, register, logout } from "@/routes";
-import { modules, frames } from "@/routes/catalog";
+import { frames } from "@/routes/catalog";
 import { Button } from "@/shared/ui";
 import { index as schemes } from "@/routes/schemes";
+import { index as profile } from "@/actions/App/Http/Controllers/ProfileController";
 
 const page = usePage();
 const isOpen = ref(false);
@@ -48,9 +49,6 @@ onBeforeUnmount(() => {
                 <Button :href="home.url()" variant="ghost" low-padding>
                     Главная
                 </Button>
-                <Button :href="modules.url()" variant="ghost" low-padding>
-                    Модули
-                </Button>
                 <Button :href="frames.url()" variant="ghost" low-padding>
                     Каркасы
                 </Button>
@@ -68,7 +66,15 @@ onBeforeUnmount(() => {
                     variant="ghost"
                     low-padding
                 >
-                    Мои схемы
+                    Мои сборки
+                </Button>
+                <Button
+                    v-if="!isGuest"
+                    :href="profile.url()"
+                    variant="ghost"
+                    low-padding
+                >
+                    Профиль
                 </Button>
                 <template v-if="isGuest">
                     <Button :href="register.url()" variant="ghost" low-padding>

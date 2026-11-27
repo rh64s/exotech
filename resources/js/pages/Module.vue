@@ -1,16 +1,38 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
-import { login } from "@/routes";
-import { frames, modules } from "@/routes/catalog";
-import { store as createScheme, index as schemes } from "@/routes/schemes";
-import { store, destroy } from "@/routes/wishlist";
-import { formatPrice, type ProductDetails } from "@/widgets/catalog/modules";
-import ProductPlaceholder from "@/assets/svg/ProductPlaceholder.vue";
-import Arrow from "@/assets/svg/Arrow.vue";
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { login } from '@/routes';
+import { frames } from '@/routes/catalog';
+import {
+    install as installModule,
+    store as createScheme,
+    index as schemes,
+    show as showScheme,
+} from '@/routes/schemes';
+import { store, destroy } from '@/routes/wishlist';
+import { formatPrice, type ProductDetails } from '@/widgets/catalog/modules';
+import ProductPlaceholder from '@/assets/svg/ProductPlaceholder.vue';
+import Arrow from '@/assets/svg/Arrow.vue';
 
 const props = defineProps<{
     product: ProductDetails;
     isSaved?: boolean;
+    assemblyContext: {
+        scheme_id: number;
+        scheme_name: string;
+        slot_id: number;
+        zone: string;
+        interface: string;
+        can_add: boolean;
+        reason: string | null;
+        filters: {
+            search: string;
+            types: number[];
+            characteristic_values: number[];
+            min_price: number | null;
+            max_price: number | null;
+            sort: 'recommended' | 'price_asc' | 'price_desc' | 'name';
+        };
+    } | null;
     frame: {
         id: number;
         weightLimit: number;
@@ -23,7 +45,41 @@ const props = defineProps<{
     } | null;
 }>();
 
-const form = useForm({});
+const form = useForm({ frame_slot_id: 0, module_id: props.product.id });
+
+function constructorQuery() {
+    const context = props.assemblyContext;
+
+    if (!context) {
+        return {};
+    }
+
+    return {
+        ...(context.filters.search && { search: context.filters.search }),
+        ...(context.filters.types.length > 0 && {
+            types: context.filters.types,
+        }),
+        ...(context.filters.characteristic_values.length > 0 && {
+            characteristic_values: context.filters.characteristic_values,
+        }),
+        ...(context.filters.min_price !== null && {
+            min_price: context.filters.min_price,
+        }),
+        ...(context.filters.max_price !== null && {
+            max_price: context.filters.max_price,
+        }),
+        ...(context.filters.sort !== 'recommended' && {
+            sort: context.filters.sort,
+        }),
+        active_slot: context.slot_id,
+    };
+}
+
+const constructorUrl = props.assemblyContext
+    ? showScheme.url(props.assemblyContext.scheme_id, {
+          query: constructorQuery(),
+      })
+    : schemes();
 
 function changeSaved(): void {
     form.submit(
@@ -33,6 +89,20 @@ function changeSaved(): void {
         },
     );
 }
+
+function addToAssembly(): void {
+    if (!props.assemblyContext) {
+        return;
+    }
+
+    form.frame_slot_id = props.assemblyContext.slot_id;
+    form.submit(
+        installModule(props.assemblyContext.scheme_id, {
+            query: constructorQuery(),
+        }),
+        { preserveScroll: true },
+    );
+}
 </script>
 
 <template>
@@ -40,13 +110,15 @@ function changeSaved(): void {
         <Head :title="product.name" />
 
         <nav class="module-page__breadcrumb" aria-label="Навигация">
-            <Link :href="frame ? frames() : modules()">
-                {{ frame ? "Каталог каркасов" : "Каталог модулей" }}
+            <Link :href="assemblyContext ? constructorUrl : frames()">
+                {{
+                    assemblyContext
+                        ? `Сборка: ${assemblyContext.scheme_name}`
+                        : 'Каталог каркасов'
+                }}
             </Link>
             <span aria-hidden="true">/</span>
-            <span>{{
-                product.module_type.name
-            }}</span>
+            <span>{{ product.module_type.name }}</span>
         </nav>
 
         <section class="product-hero" aria-labelledby="product-title">
@@ -71,7 +143,7 @@ function changeSaved(): void {
             </div>
 
             <div class="product-hero__details">
-               <h1 id="product-title" class="product-hero__title">
+                <h1 id="product-title" class="product-hero__title">
                     {{ product.name }}
                 </h1>
                 <p class="product-hero__type">{{ product.module_type.name }}</p>
@@ -89,7 +161,7 @@ function changeSaved(): void {
                     <div v-if="!frame" class="product-facts__item">
                         <span class="product-facts__label">Зона</span>
                         <span class="product-facts__value">
-                            {{ product.body_zone?.name ?? "Универсальная" }}
+                            {{ product.body_zone?.name ?? 'Универсальная' }}
                         </span>
                     </div>
                     <div v-if="!frame" class="product-facts__item">
@@ -97,11 +169,26 @@ function changeSaved(): void {
                         <span class="product-facts__value">
                             {{
                                 product.attachment_interface?.name ??
-                                "Не указан"
+                                'Не указан'
                             }}
                         </span>
                     </div>
                 </div>
+
+                <section
+                    v-if="assemblyContext"
+                    class="assembly-context info-panel"
+                    aria-label="Куда будет добавлен модуль"
+                >
+                    <p class="section-eyebrow">Вы добавляете модуль в сборку</p>
+                    <p class="assembly-context__scheme">
+                        {{ assemblyContext.scheme_name }}
+                    </p>
+                    <p class="assembly-context__slot">
+                        {{ assemblyContext.zone }} ·
+                        {{ assemblyContext.interface }}
+                    </p>
+                </section>
 
                 <div class="product-hero__purchase">
                     <p class="product-hero__price">
@@ -109,7 +196,23 @@ function changeSaved(): void {
                     </p>
                     <template v-if="$page.props.auth.user">
                         <button
-                            v-if="!frame"
+                            v-if="assemblyContext"
+                            type="button"
+                            class="product-button product-button--primary"
+                            :disabled="
+                                form.processing || !assemblyContext.can_add
+                            "
+                            @click="addToAssembly"
+                        >
+                            {{
+                                form.processing
+                                    ? 'Добавляем…'
+                                    : 'Добавить в сборку'
+                            }}
+                            <Arrow></Arrow>
+                        </button>
+                        <button
+                            v-else-if="!frame"
                             type="button"
                             class="product-button product-button--secondary"
                             :disabled="form.processing"
@@ -118,8 +221,8 @@ function changeSaved(): void {
                         >
                             {{
                                 isSaved
-                                    ? "Удалить из списка для сборки"
-                                    : "Использовать для сборок"
+                                    ? 'Удалить из списка для сборки'
+                                    : 'Использовать для сборок'
                             }}
                         </button>
                         <Link
@@ -128,7 +231,7 @@ function changeSaved(): void {
                             as="button"
                             class="product-button product-button--primary"
                         >
-                            Создать сборку <Arrow></Arrow>
+                            Выбрать этот каркас <Arrow></Arrow>
                         </Link>
                     </template>
                     <Link
@@ -136,10 +239,28 @@ function changeSaved(): void {
                         :href="login()"
                         class="product-button product-button--primary"
                     >
-                        {{ frame ? "Войти, чтобы создать сборку" : "Войти, чтобы сохранить" }}
+                        {{
+                            frame
+                                ? 'Войти, чтобы создать сборку'
+                                : 'Войти, чтобы сохранить'
+                        }}
                         <span aria-hidden="true"><Arrow></Arrow></span>
                     </Link>
                 </div>
+                <p
+                    v-if="assemblyContext && !assemblyContext.can_add"
+                    class="product-page__error"
+                    role="status"
+                >
+                    {{ assemblyContext.reason }}
+                </p>
+                <p
+                    v-if="form.errors.module_id || form.errors.frame_slot_id"
+                    class="product-page__error"
+                    role="alert"
+                >
+                    {{ form.errors.module_id || form.errors.frame_slot_id }}
+                </p>
                 <p
                     v-if="$page.props.errors.scheme_limit"
                     class="product-page__error"
@@ -185,9 +306,7 @@ function changeSaved(): void {
         </section>
 
         <section
-            v-if="
-                product.characteristics.length
-            "
+            v-if="product.characteristics.length"
             class="product-sections"
             aria-label="Дополнительная информация"
         >
@@ -211,9 +330,16 @@ function changeSaved(): void {
         </section>
 
         <section class="module-page__footer">
-            <p>Подберите модули под свои задачи и соберите свой экзоскелет.</p>
-            <Link :href="frame ? frames() : modules()"
-                >Вернуться в каталог
+            <p v-if="assemblyContext">
+                Проверьте совместимость и добавьте только нужные компоненты.
+            </p>
+            <p v-else>
+                Выберите каркас или вернитесь к своим сохранённым сборкам.
+            </p>
+            <Link :href="assemblyContext ? constructorUrl : frames()">
+                {{
+                    assemblyContext ? 'Вернуться к сборке' : 'Каталог каркасов'
+                }}
                 <span aria-hidden="true"><Arrow></Arrow></span
             ></Link>
             <Link v-if="$page.props.auth.user" :href="schemes()"
@@ -335,7 +461,7 @@ function changeSaved(): void {
 
 .product-hero__title {
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: clamp(3.2rem, 4vw, 4.8rem);
     font-weight: 500;
     line-height: 1.12;
@@ -344,7 +470,7 @@ function changeSaved(): void {
 
 .product-hero__type {
     color: var(--color-second);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: 1.8rem;
     line-height: 2.7rem;
 }
@@ -400,7 +526,7 @@ function changeSaved(): void {
 .product-hero__price {
     margin-right: auto;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: 3.2rem;
     font-weight: 600;
     line-height: 4rem;
@@ -421,7 +547,7 @@ function changeSaved(): void {
     padding: 0 1.8rem;
     border: 1px solid transparent;
     border-radius: 1.2rem;
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: 1.4rem;
     font-weight: 600;
     line-height: 2rem;
@@ -496,7 +622,7 @@ function changeSaved(): void {
 .section-title {
     margin-top: 0.6rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: 2.8rem;
     font-weight: 500;
     line-height: 1.25;
@@ -612,7 +738,7 @@ function changeSaved(): void {
 .module-page__footer p {
     flex: 1 1 32rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: 'Manrope', 'Arial', sans-serif;
     font-size: 1.8rem;
     line-height: 1.5;
 }

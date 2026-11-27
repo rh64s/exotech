@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { frames, modules } from '@/routes/catalog';
+import { frames } from '@/routes/catalog';
 import { ref } from 'vue';
 import Button from '@/shared/ui/Button.vue';
 import {
@@ -137,7 +137,7 @@ const supportTypes: SupportType[] = [
                     </p>
                     <div class="welcome-hero__actions">
                         <Button :href="frames.url()">Собрать экзоскелет</Button>
-                        <Link :href="modules()" class="text-link">Смотреть модули <Arrow /></Link>
+                        <Link :href="frames()" class="text-link">Выбрать каркас <Arrow /></Link>
                     </div>
                 </div>
 
@@ -195,7 +195,7 @@ const supportTypes: SupportType[] = [
                         под себя.
                     </p>
                 </div>
-                <Link :href="modules()" class="text-link">Каталог модулей <Arrow /></Link>
+                <Link :href="frames()" class="text-link">Подобрать основу <Arrow /></Link>
             </div>
 
             <div class="ready-builds__toolbar">
