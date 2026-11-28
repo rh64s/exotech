@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from "@inertiajs/vue3";
+import { useTemplateRef } from "vue";
 
 import { update as updateProfile } from "@/actions/App/Http/Controllers/ProfileController";
 import { updateAvatar } from "@/actions/App/Http/Controllers/ProfileController";
@@ -27,6 +28,7 @@ const profileForm = useForm({
 });
 
 const avatarForm = useForm<{ avatar: File | null }>({ avatar: null });
+const avatarInput = useTemplateRef<HTMLInputElement>("avatarInput");
 
 function saveProfile(): void {
     profileForm.transform((data) => ({
@@ -39,7 +41,13 @@ function saveProfile(): void {
 function saveAvatar(): void {
     avatarForm.post(updateAvatar.url(), {
         forceFormData: true,
-        onSuccess: () => avatarForm.reset(),
+        onSuccess: () => {
+            avatarForm.reset();
+
+            if (avatarInput.value) {
+                avatarInput.value.value = "";
+            }
+        },
     });
 }
 </script>
@@ -65,13 +73,27 @@ function saveAvatar(): void {
                     {{ user.name.slice(0, 1) }}
                 </div>
                 <form class="profile-form avatar-form" @submit.prevent="saveAvatar">
-                    <label for="avatar">Изображение PNG или JPEG, до 2 МБ, не более 500 × 500 px</label>
+                    <p id="avatar-hint" class="text-small avatar-hint">
+                        Изображение PNG или JPEG, до 2 МБ, не более 500 × 500 px
+                    </p>
                     <input
-                        id="avatar"
+                        ref="avatarInput"
                         type="file"
                         accept="image/png,image/jpeg"
-                        @input="avatarForm.avatar = ($event.target as HTMLInputElement).files?.[0] ?? null"
+                        hidden
+                        @change="avatarForm.avatar = ($event.target as HTMLInputElement).files?.[0] ?? null"
                     />
+                    <Button
+                        type="button"
+                        aria-describedby="avatar-hint"
+                        :disabled="avatarForm.processing"
+                        @click="avatarInput?.click()"
+                    >
+                        Выбрать аватар
+                    </Button>
+                    <p v-if="avatarForm.avatar" class="text-small wrap-anywhere">
+                        {{ avatarForm.avatar.name }}
+                    </p>
                     <p v-if="avatarForm.errors.avatar" class="field-error">
                         {{ avatarForm.errors.avatar }}
                     </p>
@@ -180,7 +202,7 @@ function saveAvatar(): void {
 }
 
 .section-heading p,
-.avatar-form label {
+.avatar-hint {
     color: var(--color-second);
 }
 
@@ -218,6 +240,8 @@ function saveAvatar(): void {
 
 .avatar-form {
     align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .profile-link {

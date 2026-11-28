@@ -36,11 +36,11 @@ class CatalogShowRequest extends FormRequest
                     'min_total_weight_g' => ['nullable', 'integer', 'min:0'],
                 ],
                 $this->routeIs('schemes.show', 'schemes.remove') => [
-                    'sort' => ['nullable', 'in:recommended,price_asc,price_desc,name'],
+                    'sort' => ['nullable', 'in:price_asc,price_desc,name'],
                     'active_slot' => ['nullable', 'integer', 'exists:frame_slots,id'],
                 ],
                 $this->routeIs('modules.show') => [
-                    'sort' => ['nullable', 'in:recommended,price_asc,price_desc,name'],
+                    'sort' => ['nullable', 'in:price_asc,price_desc,name'],
                     'active_slot' => ['nullable', 'integer', 'exists:frame_slots,id'],
                     'scheme_id' => ['sometimes', 'required_with:slot_id', 'integer', 'exists:schemes,id'],
                     'slot_id' => ['sometimes', 'required_with:scheme_id', 'integer', 'exists:frame_slots,id'],

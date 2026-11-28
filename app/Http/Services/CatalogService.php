@@ -101,7 +101,7 @@ class CatalogService
                 'characteristic_values' => array_values(array_map('intval', $validated['characteristic_values'] ?? [])),
                 'min_price' => isset($validated['min_price']) ? (float) $validated['min_price'] : null,
                 'max_price' => isset($validated['max_price']) ? (float) $validated['max_price'] : null,
-                'sort' => $validated['sort'] ?? 'recommended',
+                'sort' => $validated['sort'] ?? 'name',
             ],
         ];
     }

@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { frames } from '@/routes/catalog';
-import { ref } from 'vue';
-import Button from '@/shared/ui/Button.vue';
+import { Head, Link } from "@inertiajs/vue3";
+import { frames } from "@/routes/catalog";
+import { ref } from "vue";
+import Button from "@/shared/ui/Button.vue";
 import {
     ConfiguratorPreview,
     ReadyBuildCard,
     SupportTypeCard,
-} from '@/widgets/welcome';
-import CatalogSearch from '@/assets/svg/CatalogSearch.vue';
-import Arrow from '@/assets/svg/Arrow.vue';
+} from "@/widgets/welcome";
+import CatalogSearch from "@/assets/svg/CatalogSearch.vue";
+import Arrow from "@/assets/svg/Arrow.vue";
 
 type Task = {
     index: string;
@@ -38,83 +38,83 @@ type SupportType = {
 
 const tasks: Task[] = [
     {
-        index: '1',
-        title: 'Под вашу задачу',
-        description: 'Работа, движение, исследования',
+        index: "1",
+        title: "Под вашу задачу",
+        description: "Работа, движение, исследования",
     },
     {
-        index: '2',
-        title: 'Заводской каркас',
-        description: 'Выбирайте аксессуары для свободных креплений',
+        index: "2",
+        title: "Заводской каркас",
+        description: "Выбирайте аксессуары для свободных креплений",
     },
     {
-        index: '3',
-        title: 'От идеи к прототипу',
-        description: 'Сохраняйте и сравнивайте сборки',
+        index: "3",
+        title: "От идеи к прототипу",
+        description: "Сохраняйте и сравнивайте сборки",
     },
 ];
 
 const catalogFilters = [
-    'Все сборки',
-    'Для работы',
-    'Для движения',
-    'Для исследований',
+    "Все сборки",
+    "Для работы",
+    "Для движения",
+    "Для исследований",
 ];
 
 const activeFilter = ref(catalogFilters[0]);
 
 const readyBuilds: ReadyBuild[] = [
     {
-        href: '#',
-        label: 'Пассивный',
-        title: 'Поддержка в работе',
-        description: 'Плечи и спина · без электропривода',
-        imageAlt: 'Экзоскелет для поддержки в работе',
+        href: "#",
+        label: "Пассивный",
+        title: "Поддержка в работе",
+        description: "Плечи и спина · без электропривода",
+        imageAlt: "Экзоскелет для поддержки в работе",
     },
     {
-        href: '#',
-        label: 'Активный',
-        title: 'Поддержка движения',
-        description: 'Нижняя часть тела · электропривод',
-        imageAlt: 'Экзоскелет для поддержки движения',
+        href: "#",
+        label: "Активный",
+        title: "Поддержка движения",
+        description: "Нижняя часть тела · электропривод",
+        imageAlt: "Экзоскелет для поддержки движения",
     },
     {
-        href: '#',
-        label: 'Гибридный',
-        title: 'Основа для эксперимента',
-        description: 'Комбинация модулей под вашу задачу',
-        imageAlt: 'Гибридный экзоскелет для эксперимента',
+        href: "#",
+        label: "Гибридный",
+        title: "Основа для эксперимента",
+        description: "Комбинация модулей под вашу задачу",
+        imageAlt: "Гибридный экзоскелет для эксперимента",
     },
 ];
 
 const supportTypes: SupportType[] = [
     {
-        index: '1',
-        label: 'Passive',
-        title: 'Пассивный',
-        subtitle: 'Механическая поддержка',
+        index: "1",
+        label: "Passive",
+        title: "Пассивный",
+        subtitle: "Механическая поддержка",
         description:
-            'Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.',
-        note: 'Без электропривода',
+            "Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.",
+        note: "Без электропривода",
     },
     {
-        index: '2',
-        label: 'Active',
-        title: 'Активный',
-        subtitle: 'Управляемое усилие',
+        index: "2",
+        label: "Active",
+        title: "Активный",
+        subtitle: "Управляемое усилие",
         description:
-            'Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.',
-        note: 'Двигатели + датчики',
+            "Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.",
+        note: "Двигатели + датчики",
         featured: true,
     },
     {
-        index: '3',
-        label: 'Hybrid',
-        title: 'Гибридный',
-        subtitle: 'Сочетание подходов',
+        index: "3",
+        label: "Hybrid",
+        title: "Гибридный",
+        subtitle: "Сочетание подходов",
         description:
-            'Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.',
-        note: 'Механика + электропривод',
+            "Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.",
+        note: "Механика + электропривод",
     },
 ];
 </script>
@@ -137,7 +137,7 @@ const supportTypes: SupportType[] = [
                     </p>
                     <div class="welcome-hero__actions">
                         <Button :href="frames.url()">Собрать экзоскелет</Button>
-                        <Link :href="frames()" class="text-link">Выбрать каркас <Arrow /></Link>
+                        <!-- <Link :href="frames()" class="text-link">Выбрать каркас <Arrow /></Link> -->
                     </div>
                 </div>
 
@@ -195,7 +195,9 @@ const supportTypes: SupportType[] = [
                         под себя.
                     </p>
                 </div>
-                <Link :href="frames()" class="text-link">Подобрать основу <Arrow /></Link>
+                <Link :href="frames()" class="text-link"
+                    >Подобрать основу <Arrow
+                /></Link>
             </div>
 
             <div class="ready-builds__toolbar">
@@ -326,7 +328,7 @@ const supportTypes: SupportType[] = [
 
 .text-link {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: var(--text-p);
     font-weight: 600;
     line-height: 1.4;
@@ -458,7 +460,7 @@ const supportTypes: SupportType[] = [
     border-radius: 20px;
     background-color: #eaf1f4;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.3rem;
     font-weight: 500;
     line-height: 1.7rem;
@@ -500,7 +502,7 @@ const supportTypes: SupportType[] = [
     border: 0;
     background: transparent;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.3rem;
     line-height: 1.7rem;
     outline: none;

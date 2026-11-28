@@ -47,11 +47,14 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    public const SUPPORT_ROLES = ['expert', 'admin'];
+
     /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
      */
+    public const PASSWORD_REGEX_VALIDATION = 'regex:/^[0-9a-zA-Z%:\.,\(\)\[\]\{\};\*\!\/<>\_\-\–@#\$\?\&\^]+$/';
     protected function casts(): array
     {
         return [
@@ -71,18 +74,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the chats the user participates in.
+     * Get the support tickets opened by the user.
      *
-     * @return BelongsToMany<Chat, $this>
+     * @return HasMany<Chat, $this>
      */
-    public function chats(): BelongsToMany
+    public function chats(): HasMany
     {
-        return $this->belongsToMany(
-            Chat::class,
-            'related_users_to_chat',
-            'user_id',
-            'chat_id',
-        );
+        return $this->hasMany(Chat::class, 'client_id');
     }
 
     /**
@@ -133,5 +131,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasRole(string $role): bool
     {
         return $this->role?->name === $role;
+    }
+
+    public function isSupportStaff(): bool
+    {
+        return in_array($this->role?->name, self::SUPPORT_ROLES, true);
     }
 }

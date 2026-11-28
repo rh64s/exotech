@@ -276,7 +276,7 @@ function resetFilters(): void {
 
 .catalog-filters__title {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     font-weight: 600;
     line-height: 2.4rem;
@@ -286,7 +286,7 @@ function resetFilters(): void {
     border: 0;
     background: transparent;
     color: var(--color-accent);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.3rem;
     font-weight: 600;
     line-height: 1.8rem;
@@ -323,7 +323,7 @@ function resetFilters(): void {
 .catalog-filters__label {
     padding: 0;
     color: var(--color-second);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.1rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -348,7 +348,7 @@ function resetFilters(): void {
     border-radius: 1.7rem;
     background-color: var(--color-chip);
     color: var(--color-primary);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.3rem;
     font-weight: 500;
     line-height: 1.8rem;
@@ -367,7 +367,7 @@ function resetFilters(): void {
 
 .catalog-filters__price-value {
     color: var(--color-primary);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.3rem;
     font-weight: 500;
     line-height: 1.8rem;
@@ -385,7 +385,7 @@ function resetFilters(): void {
     flex-direction: column;
     gap: 0.4rem;
     color: var(--color-second);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.2rem;
 }
 
@@ -407,7 +407,7 @@ function resetFilters(): void {
     justify-content: space-between;
     gap: 1.6rem;
     color: var(--color-second);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.2rem;
     font-weight: 400;
     line-height: 1.6rem;

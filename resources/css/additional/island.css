@@ -21,3 +21,16 @@
     background: linear-gradient(90deg, var(--color-accent), var(--color-hover));
     color: var(--color-text-light);
 }
+
+.island-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: clamp(20px, 4vw, 42px);
+}
+
+@media (max-width: 640px) {
+    .island-banner h1 {
+        font-size: var(--text-h2);
+    }
+}

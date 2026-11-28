@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,8 +24,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'login' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'login' => ['required', 'string', 'email'],
+            'password' => ['required', 'string', User::PASSWORD_REGEX_VALIDATION],
             'remember' => ['boolean'],
         ];
     }
@@ -37,8 +38,11 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'login.required' => 'Укажите email или телефон.',
+            'login.required' => 'Укажите почту.',
+            'login.email' => 'Укажите почту.',
             'password.required' => 'Укажите пароль.',
+            'password.string' => 'Пароль введён не в формате пароля.',
+            'password.regex' => 'Недопустимые символы для пароля. Допустимые: латиница, цифры, спецсимволы.'
         ];
     }
 }

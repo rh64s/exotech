@@ -66,7 +66,7 @@ const buildParts = [
 
 .configurator-preview__title {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     font-weight: 600;
     line-height: 2.3rem;

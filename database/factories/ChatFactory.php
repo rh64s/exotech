@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Chat;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -43,5 +44,10 @@ class ChatFactory extends Factory
         return $this->state(fn (array $attributes): array => [
             'is_active' => false,
         ]);
+    }
+
+    public function forClient(User $client): static
+    {
+        return $this->state(['client_id' => $client->id]);
     }
 }

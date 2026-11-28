@@ -1,4 +1,5 @@
 export type User = {
+    id: number;
     name: string;
     surname: string;
     patronymic?: string;
@@ -9,5 +10,5 @@ export type User = {
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
 };

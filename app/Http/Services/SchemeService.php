@@ -89,7 +89,6 @@ class SchemeService
      */
     public function paginateConstructorModules(
         FrameSlot $slot,
-        Scheme $scheme,
         array $filters,
         CatalogService $catalog,
     ): Paginator {
@@ -99,7 +98,7 @@ class SchemeService
             $catalog->filterByCharacteristics($query, $filters['characteristic_values']);
         }
 
-        $this->applyConstructorFilter($query, $filters, $scheme);
+        $this->applyConstructorFilter($query, $filters);
 
         return $query
             ->with(['moduleType:id,name', 'characteristics'])
@@ -128,7 +127,10 @@ class SchemeService
 
     public function remove(Scheme $scheme, int $installationId): void
     {
-        $scheme->installations()->findOrFail($installationId)->delete();
+        DB::transaction(function () use ($scheme, $installationId): void {
+            $scheme = Scheme::lockForUpdate()->findOrFail($scheme->id);
+            $scheme->installations()->findOrFail($installationId)->delete();
+        });
     }
 
     public function delete(Scheme $scheme): void
@@ -140,7 +142,7 @@ class SchemeService
      * @param  Builder<Module>  $query
      * @param  array<string, mixed>  $filters
      */
-    private function applyConstructorFilter(Builder $query, array $filters, Scheme $scheme): void
+    private function applyConstructorFilter(Builder $query, array $filters): void
     {
         $term = trim($filters['search']);
 
@@ -191,13 +193,7 @@ class SchemeService
         match ($filters['sort']) {
             'price_asc' => $query->orderBy('modules.price'),
             'price_desc' => $query->orderByDesc('modules.price'),
-            'name' => $query->orderBy('modules.name'),
-            default => $query
-                ->orderByRaw(
-                    'CASE WHEN modules.weight_g + ? <= ? THEN 0 ELSE 1 END',
-                    [$scheme->totalWeightGrams(), $scheme->frame->max_total_weight_g],
-                )
-                ->orderBy('modules.name'),
+            default => $query->orderBy('modules.name'),
         };
 
         $query->orderBy('modules.id');

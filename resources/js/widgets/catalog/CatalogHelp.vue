@@ -43,7 +43,7 @@ import { Button } from '@/shared/ui';
 
 .catalog-help__title {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 2.8rem;
     font-weight: 500;
     line-height: 3.6rem;
@@ -51,7 +51,7 @@ import { Button } from '@/shared/ui';
 
 .catalog-help__description {
     color: var(--color-second);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.5rem;
     font-weight: 400;
     line-height: 2.4rem;
@@ -70,7 +70,7 @@ import { Button } from '@/shared/ui';
     height: 5.4rem;
     padding: 1.2rem 2.4rem;
     border-radius: 1rem;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.5rem;
     font-weight: 600;
     line-height: 2rem;

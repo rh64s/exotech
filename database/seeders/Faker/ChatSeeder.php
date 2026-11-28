@@ -2,7 +2,6 @@
 
 namespace Database\Seeders\Faker;
 
-use App\Models\Chat;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,19 +15,30 @@ class ChatSeeder extends Seeder
      */
     public function run(): void
     {
-        $chats = Chat::factory()->count(10)->create();
-        $users = User::all();
-
-        if ($users->isEmpty()) {
+        $clients = User::query()->whereHas('role', fn ($roles) => $roles->where('name', 'client'))->get();
+        $staff = User::query()->whereHas('role', fn ($roles) => $roles->whereIn('name', User::SUPPORT_ROLES))->get();
+        if ($clients->isEmpty()) {
             return;
         }
 
-        $chats->each(function (Chat $chat) use ($users): void {
-            $count = min(fake()->numberBetween(2, 4), $users->count());
-
-            $chat->users()->syncWithoutDetaching(
-                $users->random($count)->pluck('id')->all(),
-            );
-        });
+        for ($index = 0; $index < 10; $index++) {
+            $scenario = $index % 3;
+            $client = $clients->random();
+            $assignee = $scenario !== 0 && $staff->isNotEmpty() ? $staff->random() : null;
+            $subject = fake()->randomElement(['Запасные ремни', 'Крепления для сумки', 'Регулировка каркаса']);
+            $chat = $client->chats()->make(['name' => $subject]);
+            $chat->assigned_to_user_id = $assignee?->id;
+            $chat->save();
+            $chat->messages()->create([
+                'user_id' => $client->id,
+                'content' => "Здравствуйте! Нужна консультация по теме «{$subject}». Можете помочь?",
+            ]);
+            if ($scenario === 2 && $assignee !== null) {
+                $chat->messages()->create([
+                    'user_id' => $assignee->id,
+                    'content' => 'Здравствуйте! Да, подскажите модель вашего каркаса, и мы подберём подходящий вариант.',
+                ]);
+            }
+        }
     }
 }

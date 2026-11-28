@@ -65,7 +65,7 @@ footer {
 
 .footer__logo {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 3.2rem;
     font-weight: 700;
     line-height: 4.2rem;
@@ -85,7 +85,7 @@ footer {
 
 .footer__nav a {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial';
+    font-family: var(--font-heading);
     font-size: 1.4rem;
     font-weight: 500;
     line-height: 1.8rem;

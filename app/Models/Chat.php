@@ -6,8 +6,9 @@ use Database\Factories\ChatFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Support\Carbon;
  * @property bool $need_expert_help
  * @property string|null $name
  * @property bool $is_active
+ * @property int|null $client_id
+ * @property int|null $assigned_to_user_id
  * @property Carbon $created_at
  */
 #[Fillable(['name', 'need_expert_help', 'is_active'])]
@@ -44,21 +47,6 @@ class Chat extends Model
     }
 
     /**
-     * Get the users that participate in the chat.
-     *
-     * @return BelongsToMany<User, $this>
-     */
-    public function users(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            User::class,
-            'related_users_to_chat',
-            'chat_id',
-            'user_id',
-        );
-    }
-
-    /**
      * Get the messages posted in the chat.
      *
      * @return HasMany<Message, $this>
@@ -66,5 +54,17 @@ class Chat extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    /** @return HasOne<Message, $this> */
+    public function latestMessage(): HasOne
+    {
+        return $this->hasOne(Message::class)->latestOfMany();
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 }

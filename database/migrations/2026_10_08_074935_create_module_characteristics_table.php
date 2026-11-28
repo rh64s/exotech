@@ -19,6 +19,7 @@ return new class extends Migration
             $table->boolean('value_bool')->nullable();
             $table->foreignId('module_id')->constrained('modules');
             $table->foreignId('characteristic_id')->constrained('characteristics');
+            $table->unique(['module_id', 'characteristic_id'], 'module_characteristics_module_characteristic_unique');
         });
     }
 

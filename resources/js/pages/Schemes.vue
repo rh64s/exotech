@@ -166,7 +166,7 @@ function deleteScheme(id: number) {
 .schemes-page__title {
     margin-top: 0.8rem;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: clamp(3rem, 4vw, 4.4rem);
     font-weight: 600;
     line-height: 1.15;
@@ -191,7 +191,7 @@ function deleteScheme(id: number) {
     border-radius: 1.2rem;
     background: var(--color-accent);
     color: var(--color-text-light);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.4rem;
     font-weight: 700;
     text-decoration: none;
@@ -292,7 +292,7 @@ function deleteScheme(id: number) {
     border-radius: 1.4rem;
     background: var(--color-mid);
     color: var(--color-accent);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.4rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -305,7 +305,7 @@ function deleteScheme(id: number) {
 .scheme-card__title {
     overflow-wrap: anywhere;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 2rem;
     font-weight: 600;
     line-height: 1.3;
@@ -389,7 +389,7 @@ function deleteScheme(id: number) {
     border-radius: 2.4rem;
     background: var(--color-base);
     color: var(--color-accent);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 2rem;
     font-weight: 800;
 }
@@ -407,7 +407,7 @@ function deleteScheme(id: number) {
 
 .schemes-empty__title {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: clamp(2.2rem, 3vw, 3rem);
     font-weight: 600;
     line-height: 1.25;

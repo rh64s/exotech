@@ -30,7 +30,7 @@ const props = defineProps<{
             characteristic_values: number[];
             min_price: number | null;
             max_price: number | null;
-            sort: 'recommended' | 'price_asc' | 'price_desc' | 'name';
+            sort: 'name' | 'price_asc' | 'price_desc';
         };
     } | null;
     frame: {
@@ -68,7 +68,7 @@ function constructorQuery() {
         ...(context.filters.max_price !== null && {
             max_price: context.filters.max_price,
         }),
-        ...(context.filters.sort !== 'recommended' && {
+        ...(context.filters.sort !== 'name' && {
             sort: context.filters.sort,
         }),
         active_slot: context.slot_id,
@@ -461,7 +461,7 @@ function addToAssembly(): void {
 
 .product-hero__title {
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: clamp(3.2rem, 4vw, 4.8rem);
     font-weight: 500;
     line-height: 1.12;
@@ -470,7 +470,7 @@ function addToAssembly(): void {
 
 .product-hero__type {
     color: var(--color-second);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     line-height: 2.7rem;
 }
@@ -526,7 +526,7 @@ function addToAssembly(): void {
 .product-hero__price {
     margin-right: auto;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 3.2rem;
     font-weight: 600;
     line-height: 4rem;
@@ -547,7 +547,7 @@ function addToAssembly(): void {
     padding: 0 1.8rem;
     border: 1px solid transparent;
     border-radius: 1.2rem;
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.4rem;
     font-weight: 600;
     line-height: 2rem;
@@ -622,7 +622,7 @@ function addToAssembly(): void {
 .section-title {
     margin-top: 0.6rem;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 2.8rem;
     font-weight: 500;
     line-height: 1.25;
@@ -738,7 +738,7 @@ function addToAssembly(): void {
 .module-page__footer p {
     flex: 1 1 32rem;
     color: var(--color-primary);
-    font-family: 'Manrope', 'Arial', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     line-height: 1.5;
 }

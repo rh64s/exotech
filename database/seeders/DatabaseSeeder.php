@@ -6,7 +6,6 @@ use Database\Seeders\MoreRealistic\AttachmentInterfaceSeeder;
 use Database\Seeders\MoreRealistic\BodyZoneSeeder;
 use Database\Seeders\MoreRealistic\CharacteristicSeeder;
 use Database\Seeders\MoreRealistic\ChatSeeder;
-use Database\Seeders\MoreRealistic\MessageSeeder;
 use Database\Seeders\MoreRealistic\ModuleCharacteristicSeeder;
 use Database\Seeders\MoreRealistic\ModuleSeeder;
 use Database\Seeders\MoreRealistic\ModuleTypeSeeder;
@@ -38,7 +37,6 @@ class DatabaseSeeder extends Seeder
             ModuleSeeder::class,
             ModuleCharacteristicSeeder::class,
             ChatSeeder::class,
-            MessageSeeder::class,
             SchemeSeeder::class,
             SchemeModuleSeeder::class,
             OrderSeeder::class,

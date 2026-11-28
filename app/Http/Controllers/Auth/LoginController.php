@@ -14,24 +14,22 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    /**
-     * Show the login page.
-     */
+    public function index(): Response
+    {
+        return Inertia::render('auth/Login');
+    }
+
     public function create(): Response
     {
         return Inertia::render('auth/Login');
     }
 
-    /**
-     * Authenticate the user by email or phone.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->validated();
 
         $user = User::query()
             ->where('email', $credentials['login'])
-            ->orWhere('phone', $credentials['login'])
             ->first();
 
         if (! $user || ! Auth::attempt([

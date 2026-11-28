@@ -3,13 +3,13 @@ import { Link, usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { home, login, register, logout } from "@/routes";
 import { frames } from "@/routes/catalog";
+import { index as chats } from '@/routes/chats';
 import { Button } from "@/shared/ui";
 import { index as schemes } from "@/routes/schemes";
 import { index as profile } from "@/actions/App/Http/Controllers/ProfileController";
 
 const page = usePage();
 const isOpen = ref(false);
-
 const isGuest = computed(() => !page.props.auth.user);
 
 function toggle(): void {
@@ -70,6 +70,14 @@ onBeforeUnmount(() => {
                 </Button>
                 <Button
                     v-if="!isGuest"
+                    :href="chats.url()"
+                    variant="ghost"
+                    low-padding
+                >
+                    Поддержка
+                </Button>
+                <Button
+                    v-if="!isGuest"
                     :href="profile.url()"
                     variant="ghost"
                     low-padding
@@ -119,6 +127,7 @@ header {
 .header__auth {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -196,7 +205,7 @@ header {
     padding: 14px 16px;
     border-radius: 10px;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial";
+    font-family: var(--font-heading);
     font-size: var(--text-p);
     font-weight: 600;
     text-decoration: none;

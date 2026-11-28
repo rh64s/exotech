@@ -32,7 +32,7 @@ class SchemeController extends Controller
         CatalogShowRequest $request,
         Scheme $scheme,
         SchemeService $schemeService,
-        CatalogService $catalog,
+        CatalogService $catalogService,
     ): Response {
         Gate::authorize('update-scheme', $scheme);
         $validated = $request->validated();
@@ -50,7 +50,7 @@ class SchemeController extends Controller
             'characteristic_values' => array_values(array_map('intval', $validated['characteristic_values'] ?? [])),
             'min_price' => isset($validated['min_price']) ? (float) $validated['min_price'] : null,
             'max_price' => isset($validated['max_price']) ? (float) $validated['max_price'] : null,
-            'sort' => $validated['sort'] ?? 'recommended',
+            'sort' => $validated['sort'] ?? 'name',
             'active_slot' => $activeSlot?->id,
         ];
 
@@ -62,13 +62,13 @@ class SchemeController extends Controller
             'weightLimit' => $scheme->frame->max_total_weight_g,
             'filters' => $filters,
             'facets' => fn () => [
-                'types' => $activeSlot ? $catalog->catalogTypes($activeSlot->compatibleModules()) : [],
-                'characteristics' => $activeSlot ? $catalog->characteristicOptions($activeSlot->compatibleModules()) : [],
+                'types' => $activeSlot ? $catalogService->catalogTypes($activeSlot->compatibleModules()) : [],
+                'characteristics' => $activeSlot ? $catalogService->characteristicOptions($activeSlot->compatibleModules()) : [],
             ],
             'slots' => fn () => $schemeService->getConstructorSlots($scheme, $slots),
             'items' => $activeSlot ? Inertia::scroll(
                 fn () => ModuleResource::collection(
-                    $schemeService->paginateConstructorModules($activeSlot, $scheme, $filters, $catalog),
+                    $schemeService->paginateConstructorModules($activeSlot, $filters, $catalogService),
                 ),
             ) : null,
         ]);

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { vMaska } from "maska/vue";
+import { computed } from 'vue';
+import { vMaska } from 'maska/vue';
 
-const model = defineModel<string>({ default: "" });
+const model = defineModel<string>({ default: '' });
 
 const props = withDefaults(
     defineProps<{
@@ -21,7 +21,7 @@ const props = withDefaults(
         autofocus?: boolean;
     }>(),
     {
-        type: "text",
+        type: 'text',
         required: false,
         autofocus: false,
     },
@@ -32,7 +32,7 @@ const errorId = computed(() => `${props.id}-error`);
 
 <template>
     <div class="form-field">
-        <label :for="id" class="form-field__label">
+        <label :for="id" class="form-field__label text-p">
             {{ label }}
             <span v-if="required" class="form-field__required">*</span>
         </label>
@@ -47,10 +47,12 @@ const errorId = computed(() => `${props.id}-error`);
             :autofocus="autofocus"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="error ? errorId : undefined"
-            class="form-field__input"
+            class="form-field__input text-p"
             :class="{ 'form-field__input_error': error }"
         />
-        <p v-if="error" :id="errorId" class="form-field__error">{{ error }}</p>
+        <p v-if="error" :id="errorId" class="form-field__error text-small">
+            {{ error }}
+        </p>
     </div>
 </template>
 
@@ -63,8 +65,6 @@ const errorId = computed(() => `${props.id}-error`);
 }
 
 .form-field__label {
-    font-family: "Manrope", "Arial";
-    font-size: var(--text-p);
     font-weight: 600;
     color: var(--color-second);
 }
@@ -80,7 +80,6 @@ const errorId = computed(() => `${props.id}-error`);
     border-radius: 12px;
     background-color: var(--color-base);
     color: var(--color-primary);
-    font-size: var(--text-p);
     outline: none;
     transition:
         border-color 0.2s ease,
@@ -102,7 +101,6 @@ const errorId = computed(() => `${props.id}-error`);
 }
 
 .form-field__error {
-    font-size: 1.3rem;
     color: var(--color-error);
 }
 </style>

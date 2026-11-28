@@ -16,6 +16,8 @@ return new class extends Migration
             $table->boolean('need_expert_help')->default(false);
             $table->string('name')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->foreignId('client_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('assigned_to_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('created_at')->useCurrent();
         });
     }

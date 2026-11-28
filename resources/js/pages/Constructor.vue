@@ -23,7 +23,7 @@ type ConstructorFilters = {
     characteristic_values: number[];
     min_price: number | null;
     max_price: number | null;
-    sort: "recommended" | "price_asc" | "price_desc" | "name";
+    sort: "name" | "price_asc" | "price_desc";
     active_slot: number | null;
 };
 
@@ -49,6 +49,7 @@ const form = useForm({ frame_slot_id: 0, module_id: 0 });
 const page = usePage<{ flash: { success?: string | null } }>();
 const filters = reactive<ConstructorFilters>({ ...props.filters });
 const filterError = computed(() => Object.values(page.props.errors)[0]);
+const remainingWeight = computed(() => props.weightLimit - props.totalWeight);
 
 const installedCount = computed(() =>
     props.slots.reduce((total, slot) => total + slot.installed.length, 0),
@@ -79,7 +80,7 @@ function filterQuery(): Record<string, string | number | number[]> {
         }),
         ...(typeof filters.min_price === "number" && { min_price: filters.min_price }),
         ...(typeof filters.max_price === "number" && { max_price: filters.max_price }),
-        ...(filters.sort !== "recommended" && { sort: filters.sort }),
+        ...(filters.sort !== "name" && { sort: filters.sort }),
         ...(filters.active_slot !== null && {
             active_slot: filters.active_slot,
         }),
@@ -121,7 +122,7 @@ function resetFilters(): void {
     filters.characteristic_values = [];
     filters.min_price = null;
     filters.max_price = null;
-    filters.sort = "recommended";
+    filters.sort = "name";
     syncFiltersToUrl();
 }
 
@@ -181,7 +182,7 @@ function addOption(option: ProductDetails, slotId: number): void {
             },
         }),
         {
-            only: ["slots", "totalWeight", "flash", "filters"],
+            only: ["slots", "totalWeight", "weightLimit", "flash", "filters"],
             reset: ["items"],
             preserveScroll: true,
         },
@@ -337,10 +338,9 @@ function addOption(option: ProductDetails, slotId: number): void {
                 <label class="module-filters__sort">
                     <span class="module-filters__label">Сортировка</span>
                     <select v-model="filters.sort" @change="syncFiltersToUrl">
-                        <option value="recommended">Сначала подходящие</option>
+                        <option value="name">По названию</option>
                         <option value="price_asc">Сначала дешевле</option>
                         <option value="price_desc">Сначала дороже</option>
-                        <option value="name">По названию</option>
                     </select>
                 </label>
             </div>
@@ -480,6 +480,12 @@ function addOption(option: ProductDetails, slotId: number): void {
                                     <span v-if="item.description">
                                         {{ item.description }}
                                     </span>
+                                    <p
+                                        v-if="item.weight_g > remainingWeight"
+                                        class="module-option__weight-warning"
+                                    >
+                                        Превышается вес
+                                    </p>
                                     <span
                                         v-for="characteristic in item.characteristics.slice(
                                             0,
@@ -510,8 +516,9 @@ function addOption(option: ProductDetails, slotId: number): void {
                                     <Button
                                         class="module-option__add"
                                         :disabled="
-                                            form.processing ||
-                                            slot.installed.length >=
+                                             form.processing ||
+                                             item.weight_g > remainingWeight ||
+                                             slot.installed.length >=
                                                 slot.quantity
                                         "
                                         @click="addOption(item, slot.id)"
@@ -596,7 +603,7 @@ function addOption(option: ProductDetails, slotId: number): void {
 .constructor-title {
     margin-top: 0.8rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: var(--font-heading);
     font-size: clamp(2.8rem, 4vw, 4.2rem);
     font-weight: 600;
     line-height: 1.15;
@@ -707,7 +714,7 @@ function addOption(option: ProductDetails, slotId: number): void {
 .module-filters__title {
     margin-top: 0.6rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: var(--font-heading);
     font-size: 2.2rem;
     font-weight: 600;
     line-height: 1.3;
@@ -860,7 +867,7 @@ function addOption(option: ProductDetails, slotId: number): void {
 .constructor-section__title {
     margin-top: 0.6rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: var(--font-heading);
     font-size: 2.6rem;
     font-weight: 600;
     line-height: 1.3;
@@ -900,7 +907,7 @@ function addOption(option: ProductDetails, slotId: number): void {
 .slot-card__title {
     margin-top: 0.4rem;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial", sans-serif;
+    font-family: var(--font-heading);
     font-size: 2rem;
     font-weight: 600;
 }
@@ -1008,6 +1015,12 @@ function addOption(option: ProductDetails, slotId: number): void {
 
 .module-option__info span {
     color: var(--color-second);
+    font-size: 1.2rem;
+}
+
+.module-option__weight-warning {
+    margin: 0;
+    color: var(--color-error);
     font-size: 1.2rem;
 }
 

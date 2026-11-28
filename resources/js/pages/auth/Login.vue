@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { store } from '@/actions/App/Http/Controllers/Auth/LoginController';
-import { register } from '@/routes/index';
-import { Button, FormField } from '@/shared/ui';
+import { Head, Link, useForm } from "@inertiajs/vue3";
+import { store } from "@/actions/App/Http/Controllers/Auth/LoginController";
+import { register } from "@/routes/index";
+import { Button, FormField } from "@/shared/ui";
 
 const form = useForm({
-    login: '',
-    password: '',
+    login: "",
+    password: "",
     remember: false,
 });
 
 function submit(): void {
     form.post(store.url(), {
-        onFinish: () => form.reset('password'),
+        onFinish: () => form.reset("password"),
     });
 }
 </script>
@@ -23,13 +23,13 @@ function submit(): void {
     <section class="auth">
         <div class="auth__card">
             <h1 class="text-h3">Вход</h1>
-            <p class="auth__subtitle">Войдите по email или номеру телефона.</p>
+            <p class="auth__subtitle">Войдите по почте.</p>
 
             <form class="auth__form" @submit.prevent="submit">
                 <FormField
                     id="login"
                     v-model="form.login"
-                    label="Email или телефон"
+                    label="Почта"
                     autocomplete="username"
                     :error="form.errors.login"
                     required
@@ -52,7 +52,7 @@ function submit(): void {
                 </label>
 
                 <Button type="submit" :disabled="form.processing">
-                    {{ form.processing ? 'Входим…' : 'Войти' }}
+                    {{ form.processing ? "Входим…" : "Войти" }}
                 </Button>
             </form>
 

@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = Role::query()->whereIn('name', ['client', 'expert'])->get();
+        $roles = Role::query()->whereIn('name', ['client', 'expert'])->orderBy('id')->get();
 
         if ($roles->isEmpty()) {
             return;
@@ -24,8 +24,8 @@ class UserSeeder extends Seeder
 
         User::factory()
             ->count(9)
-            ->state(fn (): array => [
-                'role_id' => $roles->random()->id,
+            ->sequence(fn ($sequence): array => [
+                'role_id' => $roles[$sequence->index % $roles->count()]->id,
             ])
             ->create();
     }

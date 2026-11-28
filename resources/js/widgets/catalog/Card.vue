@@ -193,7 +193,7 @@ function changeSaved(): void {
 .module-card__title {
     overflow: hidden;
     color: var(--color-primary);
-    font-family: "Manrope", "Arial";
+    font-family: var(--font-heading);
     font-weight: 500;
     line-clamp: 1;
 }
@@ -204,7 +204,7 @@ function changeSaved(): void {
 .module-card__description {
     overflow: hidden;
     color: var(--color-second);
-    font-family: "Manrope", "Arial";
+    font-family: var(--font-heading);
     font-size: 1.4rem;
     font-weight: 400;
     line-height: 1.8rem;
@@ -251,7 +251,7 @@ function changeSaved(): void {
 
 .module-card__price {
     color: var(--color-primary);
-    font-family: "Manrope", "Arial";
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     font-weight: 600;
     line-height: 2.4rem;
@@ -264,7 +264,7 @@ function changeSaved(): void {
     border: 0;
     background: transparent;
     color: var(--color-accent);
-    font-family: "Inter", "Segoe UI", sans-serif;
+    font-family: var(--font-body);
     font-size: 1.3rem;
     font-weight: 600;
     line-height: 1.8rem;

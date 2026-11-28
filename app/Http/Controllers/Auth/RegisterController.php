@@ -8,12 +8,16 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class RegisterController extends Controller
 {
-    /**
-     * Register a new user and sign them in.
-     */
+    public function index(): Response
+    {
+        return Inertia::render('auth/Register');
+    }
+
     public function store(RegisterRequest $request): RedirectResponse
     {
         $role = Role::firstWhere(['name' => 'client']);

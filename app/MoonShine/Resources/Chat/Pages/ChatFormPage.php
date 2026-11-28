@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Chat\Pages;
 
+use App\Models\Role;
+use App\Models\User;
 use App\MoonShine\Resources\Chat\ChatFields;
 use App\MoonShine\Resources\Chat\ChatResource;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Validation\Rule;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
@@ -32,6 +36,7 @@ class ChatFormPage extends FormPage
                 'name',
                 'need_expert_help',
                 'is_active',
+                'assigned_to_user_id',
             ])),
         ];
     }
@@ -48,7 +53,15 @@ class ChatFormPage extends FormPage
 
     protected function rules(DataWrapperContract $item): array
     {
-        return [];
+        return [
+            'assigned_to_user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists(User::class, 'id')->withoutTrashed()
+                    ->where(fn (Builder $users) => $users->whereIn('role_id', Role::query()
+                        ->select('id')->whereIn('name', User::SUPPORT_ROLES))),
+            ],
+        ];
     }
 
     /**
