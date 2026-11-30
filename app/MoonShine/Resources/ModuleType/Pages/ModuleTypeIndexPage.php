@@ -32,7 +32,6 @@ class ModuleTypeIndexPage extends IndexPage
             'id',
             'name',
             'description',
-            'category_id',
         ]);
     }
 

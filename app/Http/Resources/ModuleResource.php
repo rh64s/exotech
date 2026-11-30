@@ -7,6 +7,7 @@ use App\Models\Characteristic;
 use App\Models\Module;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 /**
  * @mixin Module
@@ -26,7 +27,7 @@ class ModuleResource extends JsonResource
             'description' => $this->description,
             'price' => $this->price,
             'weight_g' => $this->weight_g,
-            'frame_id' => $this->whenHas('frame_id', fn () => (int) $this->frame_id),
+            'frame_id' => $this->whenHas('frame_id', fn (mixed $id): int => (int) $id),
             'module_type' => [
                 'name' => $this->moduleType->name,
             ],
@@ -43,8 +44,9 @@ class ModuleResource extends JsonResource
                     'value' => $this->displayValue($characteristic),
                     'unit' => $characteristic->unit,
                 ])
+                ->filter(fn (array $characteristic): bool => $characteristic['value'] !== '')
                 ->values()),
-            'is_in_wishlist' => $this->whenHas('is_in_wishlist', fn () => (bool) $this->is_in_wishlist),
+            'is_in_wishlist' => $this->whenHas('is_in_wishlist', fn (mixed $saved): bool => (bool) $saved),
         ];
     }
 
@@ -56,6 +58,6 @@ class ModuleResource extends JsonResource
             return $value ? 'Да' : 'Нет';
         }
 
-        return (string) $value;
+        return Str::trim((string) $value);
     }
 }

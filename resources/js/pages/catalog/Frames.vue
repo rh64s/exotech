@@ -1,47 +1,24 @@
 <script setup lang="ts">
-import { Head, InfiniteScroll, Link, router } from "@inertiajs/vue3";
-import { frames } from "@/routes/catalog";
-import { index as schemes } from "@/routes/schemes";
-import HeaderTitle from "@/widgets/HeaderTitle.vue";
+import { Head, InfiniteScroll, Link } from '@inertiajs/vue3';
+import { frames } from '@/routes/catalog';
+import { index as schemes } from '@/routes/schemes';
+import HeaderTitle from '@/widgets/HeaderTitle.vue';
 import {
-    Card,
     CatalogFilters,
-    SearchBar,
+    FrameCard,
     type CatalogFilterState,
     type CatalogFrame,
     type CharacteristicFilterOption,
     type FilterOption,
-} from "@/widgets/catalog";
+} from '@/widgets/catalog';
 
-const props = defineProps<{
+defineProps<{
     items: { data: CatalogFrame[] };
     types: FilterOption[];
     characteristic_options: CharacteristicFilterOption[];
     price_bounds: { min: number | null; max: number | null };
-    filters: CatalogFilterState & { search: string };
+    filters: CatalogFilterState;
 }>();
-
-function updateFilters(filters: CatalogFilterState, search = props.filters.search): void {
-    const query = {
-        ...(search && { search }),
-        ...(filters.types.length && { types: filters.types }),
-        ...(filters.characteristic_values.length > 0 && {
-            characteristic_values: filters.characteristic_values,
-        }),
-        min_price: filters.min_price ?? undefined,
-        max_price: filters.max_price ?? undefined,
-        max_weight_g: filters.max_weight_g ?? undefined,
-        min_total_weight_g: filters.min_total_weight_g ?? undefined,
-    };
-
-    router.get(frames.url(), query, {
-        only: ["items", "filters"],
-        reset: ["items"],
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
-}
 </script>
 
 <template>
@@ -58,33 +35,30 @@ function updateFilters(filters: CatalogFilterState, search = props.filters.searc
 
         <div class="frames-page__layout">
             <CatalogFilters
+                class="frames-page__filters"
+                :action="frames.url()"
                 :types="types"
-                :characteristic-options="characteristic_options"
-                :price-min="price_bounds.min ?? 0"
-                :price-max="price_bounds.max ?? 0"
+                :characteristics="characteristic_options"
+                :price-bounds="price_bounds"
                 :filters="filters"
+                search-label="Поиск по названию каркаса"
                 frame-limits
-                @update:filters="updateFilters"
             />
             <div class="frames-page__list">
-                <SearchBar
-                    :search="filters.search"
-                    label="Поиск по названию каркаса"
-                    placeholder="Найти каркас по названию"
-                    @search="updateFilters(filters, $event)"
-                />
                 <InfiniteScroll data="items" preserve-url>
                     <div v-if="items.data.length" class="frames-page__list">
-                        <Card
+                        <FrameCard
                             v-for="frame in items.data"
                             :key="frame.id"
-                            :module="frame"
+                            :frame="frame"
                         />
                     </div>
                     <p v-else>
-                        {{ price_bounds.min === null
-                            ? "В каталоге пока нет каркасов."
-                            : "По заданным фильтрам каркасов не найдено." }}
+                        {{
+                            price_bounds.min === null
+                                ? 'В каталоге пока нет каркасов.'
+                                : 'По заданным фильтрам каркасов не найдено.'
+                        }}
                     </p>
                 </InfiniteScroll>
             </div>
@@ -118,9 +92,18 @@ function updateFilters(filters: CatalogFilterState, search = props.filters.searc
     width: 100%;
 }
 
+.frames-page__filters {
+    flex: none;
+    width: min(100%, 35rem);
+}
+
 @media (max-width: 980px) {
     .frames-page__layout {
         flex-direction: column;
+    }
+
+    .frames-page__filters {
+        width: 100%;
     }
 }
 </style>

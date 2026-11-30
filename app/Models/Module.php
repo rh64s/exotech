@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -25,13 +26,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    "name",
-    "description",
-    "price",
-    "weight_g",
-    "module_type_id",
-    "attachment_interface_id",
-    "body_zone_id",
+    'name',
+    'description',
+    'price',
+    'weight_g',
+    'module_type_id',
+    'attachment_interface_id',
+    'body_zone_id',
 ])]
 class Module extends Model
 {
@@ -52,7 +53,7 @@ class Module extends Model
     protected function casts(): array
     {
         return [
-            "price" => "decimal:2",
+            'price' => 'decimal:2',
         ];
     }
 
@@ -95,10 +96,16 @@ class Module extends Model
     {
         return $this->belongsToMany(
             Characteristic::class,
-            "module_characteristics",
-            "module_id",
-            "characteristic_id",
+            'module_characteristics',
+            'module_id',
+            'characteristic_id',
         )->withPivot(CharacteristicsType::valueColumns());
+    }
+
+    /** @return HasMany<ModuleCharacteristic, $this> */
+    public function characteristicValues(): HasMany
+    {
+        return $this->hasMany(ModuleCharacteristic::class);
     }
 
     /**
@@ -110,14 +117,14 @@ class Module extends Model
     {
         return $this->belongsToMany(
             Scheme::class,
-            "scheme_modules",
-            "module_id",
-            "scheme_id",
-        )->withPivot("id", "frame_slot_id");
+            'scheme_modules',
+            'module_id',
+            'scheme_id',
+        )->withPivot('id', 'frame_slot_id');
     }
 
     public function wishlistedByUsers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, "wishlist");
+        return $this->belongsToMany(User::class, 'wishlist');
     }
 }

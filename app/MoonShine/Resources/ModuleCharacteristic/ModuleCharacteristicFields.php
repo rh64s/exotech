@@ -6,10 +6,11 @@ namespace App\MoonShine\Resources\ModuleCharacteristic;
 
 use App\Enums\CharacteristicsType;
 use App\Models\Characteristic;
-use App\Models\Module;
 use App\Models\ModuleCharacteristic;
 use App\MoonShine\Fields\FieldSet;
+use App\MoonShine\Resources\Module\ModuleResource;
 use MoonShine\Contracts\UI\FieldContract;
+use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Textarea;
@@ -63,8 +64,7 @@ final class ModuleCharacteristicFields extends FieldSet
                         },
                     ]);
                 }),
-            'module_id' => Select::make(self::LABELS['module_id'], 'module_id')
-                ->options(static fn (): array => Module::query()->pluck('name', 'id')->toArray())
+            'module_id' => BelongsTo::make(self::LABELS['module_id'], 'module', 'name', resource: ModuleResource::class)
                 ->required(),
             'characteristic_id' => Select::make(self::LABELS['characteristic_id'], 'characteristic_id')
                 ->options(static fn (): array => Characteristic::query()->pluck('name', 'id')->toArray())

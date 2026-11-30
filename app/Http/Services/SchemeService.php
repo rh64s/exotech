@@ -2,25 +2,77 @@
 
 namespace App\Http\Services;
 
-use App\Enums\CharacteristicsType;
+use App\Http\Resources\ModuleResource;
 use App\Models\Frame;
 use App\Models\FrameSlot;
-use App\Models\Module;
 use App\Models\Scheme;
 use App\Models\SchemeModule;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class SchemeService
 {
+    public function __construct(private ModuleFilterService $moduleFilters) {}
+
+    /** @return array<string, mixed> */
+    public function schemesPageData(User $user): array
+    {
+        return [
+            'schemes' => $this->getUserSchemes($user),
+            'limit' => (int) config('app.schemes.max_per_user'),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    public function constructorPageData(Scheme $scheme, array $validated): array
+    {
+        $scheme->load(
+            'frame.module',
+            'frame.slots.bodyZone',
+            'frame.slots.attachmentInterface',
+            'installations.module',
+        );
+        $slots = $scheme->frame->slots->sortBy('id')->values();
+        $activeSlot = $slots->firstWhere('id', $validated['active_slot'] ?? null) ?? $slots->first();
+        $filters = [
+            ...$this->moduleFilters->constructorFilters($validated),
+            'active_slot' => $activeSlot?->id,
+        ];
+        $compatibleModules = $activeSlot?->compatibleModules();
+
+        return [
+            'scheme' => $scheme->only('id', 'name'),
+            'frameName' => $scheme->frame->module->name,
+            'framePrice' => $scheme->frame->module->price,
+            'totalWeight' => $scheme->totalWeightGrams(),
+            'weightLimit' => $scheme->frame->max_total_weight_g,
+            'filters' => $filters,
+            'facets' => fn () => [
+                'types' => $compatibleModules ? $this->moduleFilters->types($compatibleModules) : [],
+                'characteristics' => $compatibleModules ? $this->moduleFilters->characteristicOptions($compatibleModules) : [],
+            ],
+            'slots' => fn () => $this->getConstructorSlots($scheme, $slots),
+            'items' => $compatibleModules ? Inertia::scroll(
+                fn () => ModuleResource::collection(
+                    $this->moduleFilters->applyConstructorFilters(clone $compatibleModules, $filters)
+                        ->with(['moduleType:id,name', 'characteristics'])
+                        ->simplePaginate(12, ['modules.*'], 'module_page')
+                        ->appends($filters),
+                ),
+            ) : null,
+        ];
+    }
+
     /**
      * @return list<array{id: int, name: string, frame_name: string, frame_price: string, installations_count: int}>
      */
-    public function getUserSchemes(User $user): array
+    private function getUserSchemes(User $user): array
     {
         return array_values($user->schemes()
             ->with('frame.module:id,name,price')
@@ -62,9 +114,9 @@ class SchemeService
      * @param  Collection<int, FrameSlot>  $slots
      * @return list<array<string, mixed>>
      */
-    public function getConstructorSlots(Scheme $scheme, Collection $slots): array
+    private function getConstructorSlots(Scheme $scheme, Collection $slots): array
     {
-        return $slots
+        return array_values($slots
             ->map(fn (FrameSlot $slot): array => [
                 'id' => $slot->id,
                 'zone' => $slot->bodyZone->name,
@@ -79,31 +131,29 @@ class SchemeService
                     ])
                     ->all(),
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
-     * @param  array<string, mixed>  $filters
-     * @return Paginator<int, Module>
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
      */
-    public function paginateConstructorModules(
-        FrameSlot $slot,
-        array $filters,
-        CatalogService $catalog,
-    ): Paginator {
-        $query = $slot->compatibleModules();
+    public function installFromConstructor(Scheme $scheme, array $validated): array
+    {
+        $slotId = (int) $validated['frame_slot_id'];
+        $this->install($scheme, $slotId, (int) $validated['module_id']);
 
-        if ($filters['characteristic_values'] !== []) {
-            $catalog->filterByCharacteristics($query, $filters['characteristic_values']);
-        }
-
-        $this->applyConstructorFilter($query, $filters);
-
-        return $query
-            ->with(['moduleType:id,name', 'characteristics'])
-            ->simplePaginate(12, ['modules.*'], 'module_page')
-            ->appends([...$filters, 'active_slot' => $slot->id]);
+        return [
+            ...array_intersect_key($validated, array_flip([
+                'search',
+                'types',
+                'characteristic_values',
+                'min_price',
+                'max_price',
+                'sort',
+            ])),
+            'active_slot' => $slotId,
+        ];
     }
 
     public function install(Scheme $scheme, int $slotId, int $moduleId): void
@@ -136,66 +186,5 @@ class SchemeService
     public function delete(Scheme $scheme): void
     {
         $scheme->delete();
-    }
-
-    /**
-     * @param  Builder<Module>  $query
-     * @param  array<string, mixed>  $filters
-     */
-    private function applyConstructorFilter(Builder $query, array $filters): void
-    {
-        $term = trim($filters['search']);
-
-        if ($term !== '') {
-            $pattern = '%'.$term.'%';
-            $integer = filter_var($term, FILTER_VALIDATE_INT, [
-                'flags' => FILTER_NULL_ON_FAILURE,
-                'options' => ['min_range' => -2147483648, 'max_range' => 2147483647],
-            ]);
-            $decimal = is_numeric($term) && is_finite((float) $term) ? (float) $term : null;
-
-            $query->where(function (Builder $search) use ($pattern, $integer, $decimal): void {
-                $search->whereLike('modules.name', $pattern)
-                    ->orWhereLike('modules.description', $pattern)
-                    ->orWhereHas('moduleType', fn (Builder $type) => $type->whereLike('module_types.name', $pattern))
-                    ->orWhereHas('characteristics', function (Builder $characteristics) use ($pattern, $integer, $decimal): void {
-                        $characteristics->where(function (Builder $values) use ($pattern, $integer, $decimal): void {
-                            $values->whereLike('characteristics.name', $pattern)
-                                ->orWhereLike('characteristics.unit', $pattern)
-                                ->orWhere(fn (Builder $text) => $text
-                                    ->where('characteristics.data_type', CharacteristicsType::String->value)
-                                    ->whereLike('module_characteristics.value_string', $pattern));
-
-                            foreach ([[$integer, CharacteristicsType::Integer], [$decimal, CharacteristicsType::Float]] as [$number, $type]) {
-                                if ($number !== null) {
-                                    $values->orWhere(fn (Builder $numeric) => $numeric
-                                        ->where('characteristics.data_type', $type->value)
-                                        ->where('module_characteristics.'.$type->valueColumn(), $number));
-                                }
-                            }
-                        });
-                    });
-            });
-        }
-
-        if ($filters['types'] !== []) {
-            $query->whereIn('modules.module_type_id', $filters['types']);
-        }
-
-        if ($filters['min_price'] !== null) {
-            $query->where('modules.price', '>=', $filters['min_price']);
-        }
-
-        if ($filters['max_price'] !== null) {
-            $query->where('modules.price', '<=', $filters['max_price']);
-        }
-
-        match ($filters['sort']) {
-            'price_asc' => $query->orderBy('modules.price'),
-            'price_desc' => $query->orderByDesc('modules.price'),
-            default => $query->orderBy('modules.name'),
-        };
-
-        $query->orderBy('modules.id');
     }
 }

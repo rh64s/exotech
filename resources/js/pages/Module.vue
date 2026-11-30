@@ -1,17 +1,27 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import Arrow from '@/assets/svg/Arrow.vue';
+import ProductPlaceholder from '@/assets/svg/ProductPlaceholder.vue';
 import { login } from '@/routes';
 import { frames } from '@/routes/catalog';
 import {
-    install as installModule,
-    store as createScheme,
     index as schemes,
+    install,
     show as showScheme,
+    store as createScheme,
 } from '@/routes/schemes';
-import { store, destroy } from '@/routes/wishlist';
-import { formatPrice, type ProductDetails } from '@/widgets/catalog/modules';
-import ProductPlaceholder from '@/assets/svg/ProductPlaceholder.vue';
-import Arrow from '@/assets/svg/Arrow.vue';
+import { destroy, store } from '@/routes/wishlist';
+import { Button } from '@/shared/ui';
+import FrameMounts from '@/widgets/catalog/FrameMounts.vue';
+import ProductSpecifications from '@/widgets/catalog/ProductSpecifications.vue';
+import {
+    filterQuery,
+    formatPrice,
+    type CatalogFilterState,
+    type FrameDetails,
+    type ProductDetails,
+} from '@/widgets/catalog/modules';
 
 const props = defineProps<{
     product: ProductDetails;
@@ -24,93 +34,64 @@ const props = defineProps<{
         interface: string;
         can_add: boolean;
         reason: string | null;
-        filters: {
-            search: string;
-            types: number[];
-            characteristic_values: number[];
-            min_price: number | null;
-            max_price: number | null;
-            sort: 'name' | 'price_asc' | 'price_desc';
-        };
+        filters: CatalogFilterState;
     } | null;
-    frame: {
-        id: number;
-        weightLimit: number;
-        slots: {
-            id: number;
-            zone: string;
-            interface: string;
-            quantity: number;
-        }[];
-    } | null;
+    frame: FrameDetails | null;
 }>();
 
-const form = useForm({ frame_slot_id: 0, module_id: props.product.id });
-
-function constructorQuery() {
-    const context = props.assemblyContext;
-
-    if (!context) {
-        return {};
-    }
-
-    return {
-        ...(context.filters.search && { search: context.filters.search }),
-        ...(context.filters.types.length > 0 && {
-            types: context.filters.types,
-        }),
-        ...(context.filters.characteristic_values.length > 0 && {
-            characteristic_values: context.filters.characteristic_values,
-        }),
-        ...(context.filters.min_price !== null && {
-            min_price: context.filters.min_price,
-        }),
-        ...(context.filters.max_price !== null && {
-            max_price: context.filters.max_price,
-        }),
-        ...(context.filters.sort !== 'name' && {
-            sort: context.filters.sort,
-        }),
-        active_slot: context.slot_id,
-    };
-}
-
-const constructorUrl = props.assemblyContext
-    ? showScheme.url(props.assemblyContext.scheme_id, {
-          query: constructorQuery(),
-      })
-    : schemes();
+const installation = useForm({ frame_slot_id: 0, module_id: props.product.id });
+const wishlist = useForm({});
+const constructorQuery = computed(() =>
+    filterQuery({
+        ...props.assemblyContext?.filters,
+        active_slot: props.assemblyContext?.slot_id,
+    }),
+);
+const backUrl = computed(() =>
+    props.assemblyContext
+        ? showScheme.url(props.assemblyContext.scheme_id, {
+              query: constructorQuery.value,
+          })
+        : frames.url(),
+);
+const installationError = computed(
+    () => installation.errors.module_id || installation.errors.frame_slot_id,
+);
 
 function changeSaved(): void {
-    form.submit(
+    wishlist.submit(
         props.isSaved ? destroy(props.product.id) : store(props.product.id),
-        {
-            preserveScroll: true,
-        },
+        { preserveScroll: true },
     );
 }
 
 function addToAssembly(): void {
-    if (!props.assemblyContext) {
+    const context = props.assemblyContext;
+    if (!context) {
         return;
     }
 
-    form.frame_slot_id = props.assemblyContext.slot_id;
-    form.submit(
-        installModule(props.assemblyContext.scheme_id, {
-            query: constructorQuery(),
-        }),
+    installation.frame_slot_id = context.slot_id;
+    installation.module_id = props.product.id;
+    installation.submit(
+        install(context.scheme_id, { query: constructorQuery.value }),
         { preserveScroll: true },
     );
 }
 </script>
 
 <template>
-    <div class="module-page">
+    <div class="grid w-full gap-8 pb-16">
         <Head :title="product.name" />
 
-        <nav class="module-page__breadcrumb" aria-label="Навигация">
-            <Link :href="assemblyContext ? constructorUrl : frames()">
+        <nav
+            class="text-small flex flex-wrap items-center gap-3 text-(--color-second)"
+            aria-label="Навигация"
+        >
+            <Link
+                :href="backUrl"
+                class="text-p text-(--color-accent) hover:underline"
+            >
                 {{
                     assemblyContext
                         ? `Сборка: ${assemblyContext.scheme_name}`
@@ -118,152 +99,165 @@ function addToAssembly(): void {
                 }}
             </Link>
             <span aria-hidden="true">/</span>
-            <span>{{ product.module_type.name }}</span>
+            <span class="text-small">{{ product.module_type.name }}</span>
         </nav>
 
-        <section class="product-hero" aria-labelledby="product-title">
-            <div class="product-hero__visual">
+        <section
+            class="product-hero island island-gradient-light border border-(--color-disabled)"
+            aria-labelledby="product-title"
+        >
+            <div
+                class="relative grid min-h-96 place-items-center self-stretch overflow-hidden rounded-[1.8rem] bg-(--color-image-placeholder) min-[900px]:min-h-[42rem] sm:min-h-[32rem]"
+            >
                 <img
                     v-if="product.image_url"
-                    class="product-hero__image"
                     :src="product.image_url"
                     :alt="product.name"
+                    class="absolute inset-0 h-full w-full object-cover"
                 />
                 <div
                     v-else
-                    class="product-hero__placeholder"
+                    class="grid justify-items-center gap-5 text-(--color-stroke-soft)"
                     aria-hidden="true"
                 >
-                    <ProductPlaceholder></ProductPlaceholder>
-                    <span>EXO / MODULE</span>
+                    <ProductPlaceholder class="size-40" />
+                    <span class="text-small font-semibold tracking-wider"
+                        >EXO / MODULE</span
+                    >
                 </div>
-                <span class="product-hero__visual-label">{{
-                    product.module_type.name
-                }}</span>
+                <span
+                    class="text-small absolute right-6 bottom-6 rounded-full bg-(--color-base)/80 px-4 py-2 font-semibold text-(--color-accent)"
+                >
+                    {{ product.module_type.name }}
+                </span>
             </div>
 
-            <div class="product-hero__details">
-                <h1 id="product-title" class="product-hero__title">
-                    {{ product.name }}
-                </h1>
-                <p class="product-hero__type">{{ product.module_type.name }}</p>
-                <p v-if="product.description" class="product-hero__description">
-                    {{ product.description }}
-                </p>
-
-                <div class="product-facts" aria-label="Основные характеристики">
-                    <div class="product-facts__item">
-                        <span class="product-facts__label">Масса</span>
-                        <span class="product-facts__value"
-                            >{{ product.weight_g }} г</span
-                        >
-                    </div>
-                    <div v-if="!frame" class="product-facts__item">
-                        <span class="product-facts__label">Зона</span>
-                        <span class="product-facts__value">
-                            {{ product.body_zone?.name ?? 'Универсальная' }}
-                        </span>
-                    </div>
-                    <div v-if="!frame" class="product-facts__item">
-                        <span class="product-facts__label">Интерфейс</span>
-                        <span class="product-facts__value">
-                            {{
-                                product.attachment_interface?.name ??
-                                'Не указан'
-                            }}
-                        </span>
-                    </div>
+            <div class="grid min-w-0 gap-5">
+                <div class="grid gap-3">
+                    <h1 id="product-title" class="text-h2 wrap-anywhere">
+                        {{ product.name }}
+                    </h1>
+                    <p class="text-p text-(--color-second)">
+                        {{ product.module_type.name }}
+                    </p>
+                    <p
+                        v-if="product.description"
+                        class="text-p wrap-anywhere text-(--color-second)"
+                    >
+                        {{ product.description }}
+                    </p>
                 </div>
+
+                <dl
+                    class="product-facts grid gap-3 min-[700px]:grid-cols-3"
+                    aria-label="Основные характеристики"
+                >
+                    <div>
+                        <dt>Масса</dt>
+                        <dd>{{ product.weight_g }} г</dd>
+                    </div>
+                    <template v-if="!frame">
+                        <div>
+                            <dt>Зона</dt>
+                            <dd>
+                                {{ product.body_zone?.name ?? 'Универсальная' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Интерфейс</dt>
+                            <dd>
+                                {{
+                                    product.attachment_interface?.name ??
+                                    'Не указан'
+                                }}
+                            </dd>
+                        </div>
+                    </template>
+                </dl>
 
                 <section
                     v-if="assemblyContext"
-                    class="assembly-context info-panel"
+                    class="grid gap-2 rounded-[1.8rem] border border-(--color-disabled) bg-(--color-surface) p-5"
                     aria-label="Куда будет добавлен модуль"
                 >
-                    <p class="section-eyebrow">Вы добавляете модуль в сборку</p>
-                    <p class="assembly-context__scheme">
+                    <p class="text-small font-semibold text-(--color-accent)">
+                        Вы добавляете модуль в сборку
+                    </p>
+                    <p class="text-p font-semibold">
                         {{ assemblyContext.scheme_name }}
                     </p>
-                    <p class="assembly-context__slot">
+                    <p class="text-small text-(--color-second)">
                         {{ assemblyContext.zone }} ·
                         {{ assemblyContext.interface }}
                     </p>
                 </section>
 
-                <div class="product-hero__purchase">
-                    <p class="product-hero__price">
-                        {{ formatPrice(product.price) }} <span>₽</span>
+                <div class="flex flex-wrap items-center gap-4">
+                    <p class="text-h3 mr-auto font-semibold max-sm:w-full">
+                        {{ formatPrice(product.price) }} ₽
                     </p>
-                    <template v-if="$page.props.auth.user">
-                        <button
-                            v-if="assemblyContext"
-                            type="button"
-                            class="product-button product-button--primary"
-                            :disabled="
-                                form.processing || !assemblyContext.can_add
-                            "
-                            @click="addToAssembly"
-                        >
-                            {{
-                                form.processing
-                                    ? 'Добавляем…'
-                                    : 'Добавить в сборку'
-                            }}
-                            <Arrow></Arrow>
-                        </button>
-                        <button
-                            v-else-if="!frame"
-                            type="button"
-                            class="product-button product-button--secondary"
-                            :disabled="form.processing"
-                            :aria-pressed="isSaved"
-                            @click="changeSaved"
-                        >
-                            {{
-                                isSaved
-                                    ? 'Удалить из списка для сборки'
-                                    : 'Использовать для сборок'
-                            }}
-                        </button>
-                        <Link
-                            v-else
-                            :href="createScheme(frame.id)"
-                            as="button"
-                            class="product-button product-button--primary"
-                        >
-                            Выбрать этот каркас <Arrow></Arrow>
-                        </Link>
-                    </template>
-                    <Link
-                        v-else
-                        :href="login()"
-                        class="product-button product-button--primary"
-                    >
+                    <Button v-if="!$page.props.auth.user" :href="login.url()">
                         {{
                             frame
                                 ? 'Войти, чтобы создать сборку'
                                 : 'Войти, чтобы сохранить'
                         }}
-                        <span aria-hidden="true"><Arrow></Arrow></span>
+                        <Arrow aria-hidden="true" />
+                    </Button>
+                    <Button
+                        v-else-if="assemblyContext"
+                        :disabled="
+                            installation.processing || !assemblyContext.can_add
+                        "
+                        @click="addToAssembly"
+                    >
+                        {{
+                            installation.processing
+                                ? 'Добавляем…'
+                                : 'Добавить в сборку'
+                        }}
+                        <Arrow aria-hidden="true" />
+                    </Button>
+                    <Link
+                        v-else-if="frame"
+                        :href="createScheme(frame.id)"
+                        as="button"
+                        class="btn btn-primary"
+                    >
+                        Выбрать этот каркас <Arrow aria-hidden="true" />
                     </Link>
+                    <Button
+                        v-else
+                        variant="secondary"
+                        :disabled="wishlist.processing"
+                        :aria-pressed="isSaved"
+                        @click="changeSaved"
+                    >
+                        {{
+                            isSaved
+                                ? 'Удалить из списка для сборки'
+                                : 'Использовать для сборок'
+                        }}
+                    </Button>
                 </div>
+
                 <p
                     v-if="assemblyContext && !assemblyContext.can_add"
-                    class="product-page__error"
+                    class="text-small text-(--color-error)"
                     role="status"
                 >
                     {{ assemblyContext.reason }}
                 </p>
                 <p
-                    v-if="form.errors.module_id || form.errors.frame_slot_id"
-                    class="product-page__error"
+                    v-if="installationError"
+                    class="text-small text-(--color-error)"
                     role="alert"
                 >
-                    {{ form.errors.module_id || form.errors.frame_slot_id }}
+                    {{ installationError }}
                 </p>
                 <p
                     v-if="$page.props.errors.scheme_limit"
-                    class="product-page__error"
+                    class="text-small text-(--color-error)"
                     role="alert"
                 >
                     {{ $page.props.errors.scheme_limit }}
@@ -271,563 +265,73 @@ function addToAssembly(): void {
             </div>
         </section>
 
-        <section v-if="frame" class="info-panel" aria-labelledby="frame-title">
-            <div class="info-panel__heading">
-                <div>
-                    <p class="section-eyebrow">Совместимость</p>
-                    <h2 id="frame-title" class="section-title">
-                        Крепления каркаса
-                    </h2>
-                </div>
-                <p class="info-panel__limit">
-                    Лимит сборки <strong>{{ frame.weightLimit }} г</strong>
-                </p>
-            </div>
-
-            <ul v-if="frame.slots.length" class="mount-list">
-                <li
-                    v-for="slot in frame.slots"
-                    :key="slot.id"
-                    class="mount-list__item"
-                >
-                    <span class="mount-list__marker" aria-hidden="true">+</span>
-                    <span class="mount-list__name">{{ slot.zone }}</span>
-                    <span class="mount-list__interface">{{
-                        slot.interface
-                    }}</span>
-                    <span class="mount-list__quantity"
-                        >Мест: {{ slot.quantity }}</span
-                    >
-                </li>
-            </ul>
-            <p v-else class="info-panel__empty">
-                У каркаса пока нет креплений для аксессуаров.
-            </p>
-        </section>
+        <FrameMounts v-if="frame" :frame="frame" />
+        <ProductSpecifications
+            v-if="product.characteristics.length"
+            :items="product.characteristics"
+        />
 
         <section
-            v-if="product.characteristics.length"
-            class="product-sections"
-            aria-label="Дополнительная информация"
+            class="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-[1.8rem] bg-(--color-mid) p-7 max-sm:flex-col max-sm:items-start"
         >
-            <section v-if="product.characteristics.length" class="info-panel">
-                <p class="section-eyebrow">Параметры</p>
-                <h2 class="section-title">Характеристики</h2>
-                <dl class="spec-list">
-                    <div
-                        v-for="item in product.characteristics"
-                        :key="item.id"
-                        class="spec-list__item"
-                    >
-                        <dt>{{ item.name }}</dt>
-                        <dd>
-                            {{ item.value
-                            }}<span v-if="item.unit"> {{ item.unit }}</span>
-                        </dd>
-                    </div>
-                </dl>
-            </section>
-        </section>
-
-        <section class="module-page__footer">
-            <p v-if="assemblyContext">
-                Проверьте совместимость и добавьте только нужные компоненты.
+            <p class="text-p mr-auto">
+                {{
+                    assemblyContext
+                        ? 'Проверьте совместимость и добавьте только нужные компоненты.'
+                        : 'Выберите каркас или вернитесь к своим сохранённым сборкам.'
+                }}
             </p>
-            <p v-else>
-                Выберите каркас или вернитесь к своим сохранённым сборкам.
-            </p>
-            <Link :href="assemblyContext ? constructorUrl : frames()">
+            <Button :href="backUrl" variant="ghost" low-padding>
                 {{
                     assemblyContext ? 'Вернуться к сборке' : 'Каталог каркасов'
                 }}
-                <span aria-hidden="true"><Arrow></Arrow></span
-            ></Link>
-            <Link v-if="$page.props.auth.user" :href="schemes()"
-                >Мои схемы</Link
+                <Arrow aria-hidden="true" />
+            </Button>
+            <Button
+                v-if="$page.props.auth.user"
+                :href="schemes.url()"
+                variant="ghost"
+                low-padding
+                >Мои схемы</Button
             >
         </section>
     </div>
 </template>
 
 <style scoped>
-.module-page {
-    display: grid;
-    width: var(--content-width);
-    gap: 2.4rem;
-    padding: 2.4rem 0 6.4rem;
-}
-
-.module-page__breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    color: var(--color-second);
-    font-size: 1.3rem;
-    line-height: 2rem;
-}
-
-.module-page__breadcrumb a,
-.module-page__footer a {
-    color: var(--color-accent);
-    text-decoration: none;
-    transition: color 0.2s ease;
-    font-size: var(--text-p);
-}
-
-.module-page__breadcrumb a:hover,
-.module-page__footer a:hover {
-    color: var(--color-hover);
-}
-
 .product-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 4.8rem;
-    padding: 3.2rem;
-    border: 1px solid var(--color-disabled);
-    border-radius: 2.4rem;
-    background: var(--gradient-primary);
+    grid-template: auto / minmax(0, 1fr);
+    padding: clamp(1.6rem, 3vw, 3.2rem);
 }
 
-.product-hero__visual {
-    position: relative;
-    display: grid;
-    min-height: 42rem;
-    overflow: hidden;
-    place-items: center;
-    border-radius: 1.8rem;
-    background: var(--color-image-placeholder);
+@media (min-width: 900px) {
+    .product-hero {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 4.8rem;
+    }
 }
 
-.product-hero__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 42rem;
-    object-fit: cover;
-}
-
-.product-hero__placeholder {
-    display: grid;
-    justify-items: center;
-    gap: 1.6rem;
-    color: var(--color-stroke-soft);
-}
-
-.product-hero__placeholder svg {
-    width: 12rem;
-    height: 12rem;
-}
-
-.product-hero__placeholder span,
-.product-hero__visual-label,
-.product-hero__eyebrow,
-.section-eyebrow {
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    line-height: 1.8rem;
-    text-transform: uppercase;
-}
-
-.product-hero__visual-label {
-    position: absolute;
-    right: 1.6rem;
-    bottom: 1.6rem;
-    padding: 0.8rem 1.2rem;
-    border: 1px solid rgb(255 255 255 / 60%);
-    border-radius: 2rem;
-    background: rgb(255 255 255 / 82%);
-    color: var(--color-accent);
-    letter-spacing: 0.04em;
-    text-transform: none;
-}
-
-.product-hero__details {
-    display: flex;
+.product-facts > div {
     min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 1.6rem;
-    padding: 1.6rem 0;
+    padding: 1.2rem;
+    border: 1px solid var(--color-disabled);
+    border-radius: 1.2rem;
+    background: var(--color-base);
 }
 
-.product-hero__eyebrow,
-.section-eyebrow {
-    color: var(--color-accent);
+.product-facts dt,
+.product-facts dd {
+    font-size: var(--text-small);
+    line-height: 1.4;
 }
 
-.product-hero__title {
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: clamp(3.2rem, 4vw, 4.8rem);
-    font-weight: 500;
-    line-height: 1.12;
+.product-facts dt {
+    color: var(--color-second);
+}
+
+.product-facts dd {
+    margin-top: 0.4rem;
+    font-weight: 600;
     overflow-wrap: anywhere;
-}
-
-.product-hero__type {
-    color: var(--color-second);
-    font-family: var(--font-heading);
-    font-size: 1.8rem;
-    line-height: 2.7rem;
-}
-
-.product-hero__description {
-    max-width: 58rem;
-    color: var(--color-second);
-    font-size: 1.6rem;
-    line-height: 1.7;
-}
-
-.product-facts {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.2rem;
-    margin-top: 0.8rem;
-}
-
-.product-facts__item {
-    display: grid;
-    align-content: start;
-    gap: 0.8rem;
-    padding: 1.4rem;
-    border: 1px solid var(--color-disabled);
-    border-radius: 1.2rem;
-    background: var(--color-base);
-}
-
-.product-facts__label {
-    color: var(--color-second);
-    font-size: 1.2rem;
-    line-height: 1.6rem;
-}
-
-.product-facts__value {
-    color: var(--color-primary);
-    font-size: 1.4rem;
-    font-weight: 600;
-    line-height: 1.9rem;
-    overflow-wrap: anywhere;
-}
-
-.product-hero__purchase {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.2rem;
-    margin-top: 0.8rem;
-}
-
-.product-hero__price {
-    margin-right: auto;
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: 3.2rem;
-    font-weight: 600;
-    line-height: 4rem;
-}
-
-.product-hero__price span {
-    color: var(--color-second);
-    font-size: 2rem;
-    font-weight: 500;
-}
-
-.product-button {
-    display: inline-flex;
-    min-height: 4.8rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    padding: 0 1.8rem;
-    border: 1px solid transparent;
-    border-radius: 1.2rem;
-    font-family: var(--font-heading);
-    font-size: 1.4rem;
-    font-weight: 600;
-    line-height: 2rem;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.product-button:hover {
-    transform: translateY(-1px);
-}
-
-.product-button:focus-visible,
-.module-page__breadcrumb a:focus-visible,
-.module-page__footer a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-}
-
-.product-button:disabled {
-    cursor: wait;
-    opacity: 0.65;
-}
-
-.product-button--primary {
-    background: var(--color-accent);
-    color: var(--color-text-light);
-}
-
-.product-button--primary:hover {
-    background: var(--color-hover);
-}
-
-.product-button--secondary {
-    border-color: var(--color-stroke-soft);
-    background: var(--color-base);
-    color: var(--color-accent);
-}
-
-.product-button--secondary:hover {
-    border-color: var(--color-accent);
-    background: var(--color-mid);
-}
-
-.product-page__error {
-    color: var(--color-error);
-    font-size: 1.4rem;
-    line-height: 2rem;
-}
-
-.info-panel {
-    padding: 2.4rem;
-    border: 1px solid var(--color-disabled);
-    border-radius: 1.8rem;
-    background: var(--color-surface);
-}
-
-.info-panel__heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.6rem;
-    margin-bottom: 2rem;
-}
-
-.section-title {
-    margin-top: 0.6rem;
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: 2.8rem;
-    font-weight: 500;
-    line-height: 1.25;
-}
-
-.info-panel__limit {
-    color: var(--color-second);
-    font-size: 1.4rem;
-    line-height: 2rem;
-}
-
-.info-panel__limit strong {
-    margin-left: 0.4rem;
-    color: var(--color-primary);
-    font-size: inherit;
-}
-
-.mount-list,
-.compatible-list {
-    display: grid;
-    gap: 0.8rem;
-    list-style: none;
-}
-
-.mount-list__item {
-    display: grid;
-    grid-template-columns: auto minmax(10rem, 1fr) minmax(10rem, 1fr) auto;
-    align-items: center;
-    gap: 1.2rem;
-    padding: 1.4rem;
-    border: 1px solid var(--color-disabled);
-    border-radius: 1.2rem;
-    background: var(--color-base);
-}
-
-.mount-list__marker {
-    display: grid;
-    width: 2.8rem;
-    height: 2.8rem;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--color-chip);
-    color: var(--color-accent);
-    font-size: 1.8rem;
-    line-height: 1;
-}
-
-.mount-list__name,
-.spec-list dd,
-.compatible-list li {
-    color: var(--color-primary);
-    font-size: 1.4rem;
-    font-weight: 600;
-    line-height: 2rem;
-}
-
-.mount-list__interface,
-.mount-list__quantity {
-    color: var(--color-second);
-    font-size: 1.3rem;
-    line-height: 1.8rem;
-}
-
-.info-panel__empty {
-    color: var(--color-second);
-    font-size: 1.5rem;
-    line-height: 2.2rem;
-}
-
-.product-sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.4rem;
-}
-
-.spec-list {
-    display: grid;
-    margin-top: 1.6rem;
-}
-
-.spec-list__item {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: 1.2rem 0;
-    border-bottom: 1px solid var(--color-disabled);
-}
-
-.spec-list__item:last-child {
-    border-bottom: 0;
-}
-
-.spec-list dt {
-    color: var(--color-second);
-    font-size: 1.4rem;
-    line-height: 2rem;
-}
-
-.spec-list dd {
-    text-align: right;
-}
-
-.module-page__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.6rem 2.4rem;
-    padding: 20px;
-    border-radius: 1.8rem;
-    background: var(--color-mid);
-}
-
-.module-page__footer p {
-    flex: 1 1 32rem;
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: 1.8rem;
-    line-height: 1.5;
-}
-
-.module-page__footer a {
-    font-size: 1.4rem;
-    font-weight: 600;
-    line-height: 2rem;
-}
-
-@media (max-width: 900px) {
-    .product-hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2.4rem;
-    }
-
-    .product-hero__visual,
-    .product-hero__image {
-        min-height: 32rem;
-    }
-}
-
-@media (max-width: 700px) {
-    .module-page {
-        width: 95vw;
-        gap: 1.6rem;
-        padding-top: 1.6rem;
-    }
-
-    .product-hero {
-        gap: 1.6rem;
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-    }
-
-    .product-hero__visual,
-    .product-hero__image {
-        min-height: 24rem;
-    }
-
-    .product-hero__details {
-        gap: 1.2rem;
-        padding: 0.8rem 0;
-    }
-
-    .product-facts {
-        grid-template-columns: 1fr;
-        gap: 0.8rem;
-    }
-
-    .product-facts__item {
-        grid-template-columns: minmax(8rem, 0.6fr) 1fr;
-        align-items: center;
-    }
-
-    .product-hero__purchase {
-        align-items: stretch;
-    }
-
-    .product-hero__price {
-        width: 100%;
-    }
-
-    .product-button {
-        flex: 1 1 auto;
-    }
-
-    .info-panel {
-        padding: 1.8rem;
-    }
-
-    .product-sections {
-        grid-template-columns: 1fr;
-        gap: 1.6rem;
-    }
-
-    .mount-list__item {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .mount-list__interface,
-    .mount-list__quantity {
-        grid-column: 2;
-    }
-
-    .module-page__footer {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 1.8rem;
-    }
 }
 </style>

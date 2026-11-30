@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm, useHttp } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { chatRetryDelay, useChatPolling } from '@/lib/chatPolling';
 import { create, show, updates } from '@/routes/chats';
-import { Button } from '@/shared/ui';
+import { Button, FormField } from '@/shared/ui';
 import { chatStatusLabels, type ChatList } from '@/types/chat';
 
 const props = defineProps<ChatList & { isStaff: boolean }>();
@@ -13,15 +13,6 @@ const showQuestionForm = ref(false);
 const refreshing = ref(false);
 const question = useForm({ subject: '', content: '' });
 const updatesRequest = useHttp<{}, ChatList>();
-const chatsInOrder = computed(() =>
-    props.isStaff
-        ? [...chats.value].sort(
-              (first, second) =>
-                  Number(second.status === 'waiting') -
-                  Number(first.status === 'waiting'),
-          )
-        : chats.value,
-);
 
 watch(
     () => props.chats,
@@ -113,24 +104,15 @@ function refreshQueue(): void {
             @submit.prevent="submitQuestion"
         >
             <h2 class="text-h3 font-semibold">Новое обращение</h2>
-            <label for="support-subject" class="text-p font-semibold"
-                >Тема</label
-            >
-            <input
+            <FormField
                 id="support-subject"
                 v-model="question.subject"
-                v-focus
-                maxlength="255"
+                label="Тема"
+                :error="question.errors.subject"
+                :maxlength="255"
+                autofocus
                 required
-                class="text-p rounded-[12px] border border-(--color-stroke-soft) bg-(--color-base) px-4 py-3 focus-visible:outline-2 focus-visible:outline-(--color-accent)"
             />
-            <p
-                v-if="question.errors.subject"
-                role="alert"
-                class="text-(--color-error)"
-            >
-                {{ question.errors.subject }}
-            </p>
             <label for="support-content" class="text-p font-semibold"
                 >Вопрос</label
             >
@@ -169,8 +151,8 @@ function refreshQueue(): void {
             <h2 id="support-list-title" class="font-semibold">
                 {{ isStaff ? 'Очередь обращений' : 'Ваши обращения' }}
             </h2>
-            <ul v-if="chatsInOrder.length" class="grid gap-4">
-                <li v-for="chat in chatsInOrder" :key="chat.id" class="min-w-0">
+            <ul v-if="chats.length" class="grid gap-4">
+                <li v-for="chat in chats" :key="chat.id" class="min-w-0">
                     <Link
                         :href="show(chat.id)"
                         class="flex flex-col items-start gap-4 rounded-[24px] border border-(--color-disabled) bg-(--color-surface) p-6 transition-colors hover:border-(--color-stroke-soft) hover:bg-(--color-mid) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent) sm:flex-row sm:justify-between sm:p-8"

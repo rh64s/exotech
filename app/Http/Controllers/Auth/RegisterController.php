@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\Role;
-use App\Models\User;
+use App\Http\Services\AuthService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,15 +16,9 @@ class RegisterController extends Controller
         return Inertia::render('auth/Register');
     }
 
-    public function store(RegisterRequest $request): RedirectResponse
+    public function store(RegisterRequest $request, AuthService $authService): RedirectResponse
     {
-        $role = Role::firstWhere(['name' => 'client']);
-        $user = User::create([
-            ...$request->validated(),
-            'role_id' => $role->id,
-        ]);
-
-        Auth::login($user);
+        $authService->register($request->validated());
 
         $request->session()->regenerate();
 

@@ -17,14 +17,39 @@ export type CharacteristicFilterOption = FilterOption & {
 };
 
 export type CatalogFilterState = {
+    search: string;
     types: number[];
-    body_zones?: number[];
     characteristic_values: number[];
     min_price: number | null;
     max_price: number | null;
     max_weight_g?: number | null;
     min_total_weight_g?: number | null;
+    sort?: 'name' | 'price_asc' | 'price_desc';
 };
+
+export type ConstructorFilters = CatalogFilterState & {
+    sort: NonNullable<CatalogFilterState['sort']>;
+    active_slot: number | null;
+};
+
+export type FilterQuery = Record<string, string | number | number[]>;
+
+export function filterQuery(
+    filters: Record<string, FilterQuery[string] | null | undefined>,
+): FilterQuery {
+    return Object.fromEntries(
+        Object.entries(filters).filter(
+            (entry): entry is [string, FilterQuery[string]] => {
+                const [, value] = entry;
+                return (
+                    value != null &&
+                    value !== '' &&
+                    (!Array.isArray(value) || value.length > 0)
+                );
+            },
+        ),
+    );
+}
 
 export type CatalogProduct = {
     id: number;
@@ -37,13 +62,13 @@ export type CatalogProduct = {
     image_url?: string | null;
 };
 
-export type CatalogModule = CatalogProduct & {
-    body_zone: NamedItem | null;
-    characteristics: ModuleCharacteristic[];
-    is_in_wishlist?: boolean;
-};
-
 export type CatalogFrame = CatalogProduct & { frame_id: number };
+
+export type FrameDetails = {
+    id: number;
+    weightLimit: number;
+    slots: { id: number; zone: string; interface: string; quantity: number }[];
+};
 
 export type ProductDetails = CatalogProduct & {
     body_zone?: NamedItem | null;

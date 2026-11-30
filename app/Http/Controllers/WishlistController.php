@@ -2,24 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\WishlistService;
 use App\Models\Module;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class WishlistController extends Controller
 {
-    public function store(Request $request, Module $module): RedirectResponse
+    public function store(Request $request, Module $module, WishlistService $wishlistService): RedirectResponse
     {
-        abort_if($module->frame()->exists(), 404);
-
-        $request->user()->wishlist()->syncWithoutDetaching([$module->id]);
+        $wishlistService->add($request->user(), $module);
 
         return back();
     }
 
-    public function destroy(Request $request, Module $module): RedirectResponse
+    public function destroy(Request $request, Module $module, WishlistService $wishlistService): RedirectResponse
     {
-        $request->user()->wishlist()->detach($module->id);
+        $wishlistService->remove($request->user(), $module);
 
         return back();
     }

@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\CatalogShowRequest;
 use App\Http\Requests\Constructor\InstallModuleRequest;
-use App\Http\Resources\ModuleResource;
-use App\Http\Services\CatalogService;
 use App\Http\Services\SchemeService;
 use App\Models\Frame;
 use App\Models\Scheme;
@@ -18,60 +16,21 @@ use Inertia\Response;
 
 class SchemeController extends Controller
 {
-    public function index(Request $request, SchemeService $schemes): Response
+    public function index(Request $request, SchemeService $schemeService): Response
     {
         abort_unless($request->user() instanceof User, 403);
 
-        return Inertia::render('Schemes', [
-            'schemes' => $schemes->getUserSchemes($request->user()),
-            'limit' => (int) config('app.schemes.max_per_user'),
-        ]);
+        return Inertia::render('Schemes', $schemeService->schemesPageData($request->user()));
     }
 
     public function show(
         CatalogShowRequest $request,
         Scheme $scheme,
         SchemeService $schemeService,
-        CatalogService $catalogService,
     ): Response {
         Gate::authorize('update-scheme', $scheme);
-        $validated = $request->validated();
-        $scheme->load(
-            'frame.module',
-            'frame.slots.bodyZone',
-            'frame.slots.attachmentInterface',
-            'installations.module',
-        );
-        $slots = $scheme->frame->slots->sortBy('id')->values();
-        $activeSlot = $slots->firstWhere('id', $validated['active_slot'] ?? null) ?? $slots->first();
-        $filters = [
-            'search' => $validated['search'] ?? '',
-            'types' => array_values(array_map('intval', $validated['types'] ?? [])),
-            'characteristic_values' => array_values(array_map('intval', $validated['characteristic_values'] ?? [])),
-            'min_price' => isset($validated['min_price']) ? (float) $validated['min_price'] : null,
-            'max_price' => isset($validated['max_price']) ? (float) $validated['max_price'] : null,
-            'sort' => $validated['sort'] ?? 'name',
-            'active_slot' => $activeSlot?->id,
-        ];
 
-        return Inertia::render('Constructor', [
-            'scheme' => $scheme->only('id', 'name'),
-            'frameName' => $scheme->frame->module->name,
-            'framePrice' => $scheme->frame->module->price,
-            'totalWeight' => $scheme->totalWeightGrams(),
-            'weightLimit' => $scheme->frame->max_total_weight_g,
-            'filters' => $filters,
-            'facets' => fn () => [
-                'types' => $activeSlot ? $catalogService->catalogTypes($activeSlot->compatibleModules()) : [],
-                'characteristics' => $activeSlot ? $catalogService->characteristicOptions($activeSlot->compatibleModules()) : [],
-            ],
-            'slots' => fn () => $schemeService->getConstructorSlots($scheme, $slots),
-            'items' => $activeSlot ? Inertia::scroll(
-                fn () => ModuleResource::collection(
-                    $schemeService->paginateConstructorModules($activeSlot, $filters, $catalogService),
-                ),
-            ) : null,
-        ]);
+        return Inertia::render('Constructor', $schemeService->constructorPageData($scheme, $request->validated()));
     }
 
     public function store(Request $request, Frame $frame, SchemeService $schemeService): RedirectResponse
@@ -86,22 +45,7 @@ class SchemeController extends Controller
         Scheme $scheme,
         SchemeService $schemeService,
     ): RedirectResponse {
-        $schemeService->install(
-            $scheme,
-            $request->integer('frame_slot_id'),
-            $request->integer('module_id'),
-        );
-
-        $validated = $request->validated();
-        $returnQuery = array_intersect_key($validated, array_flip([
-            'search',
-            'types',
-            'characteristic_values',
-            'min_price',
-            'max_price',
-            'sort',
-        ]));
-        $returnQuery['active_slot'] = $request->integer('frame_slot_id');
+        $returnQuery = $schemeService->installFromConstructor($scheme, $request->validated());
 
         return to_route('schemes.show', ['scheme' => $scheme, ...$returnQuery])
             ->with('success', 'Модуль добавлен в сборку.');

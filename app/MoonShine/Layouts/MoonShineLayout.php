@@ -13,7 +13,6 @@ use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
 use App\MoonShine\Resources\Message\MessageResource;
 use App\MoonShine\Resources\Module\ModuleResource;
-use App\MoonShine\Resources\ModuleCategory\ModuleCategoryResource;
 use App\MoonShine\Resources\ModuleCharacteristic\ModuleCharacteristicResource;
 use App\MoonShine\Resources\ModuleType\ModuleTypeResource;
 use App\MoonShine\Resources\Order\OrderResource;

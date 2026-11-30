@@ -36,6 +36,7 @@ class ChatFormPage extends FormPage
                 'name',
                 'need_expert_help',
                 'is_active',
+                'client_id',
                 'assigned_to_user_id',
             ])),
         ];
@@ -54,6 +55,13 @@ class ChatFormPage extends FormPage
     protected function rules(DataWrapperContract $item): array
     {
         return [
+            'client_id' => [
+                'nullable',
+                'integer',
+                Rule::exists(User::class, 'id')->withoutTrashed()
+                    ->where(fn (Builder $users) => $users->whereIn('role_id', Role::query()
+                        ->select('id')->where('name', 'client'))),
+            ],
             'assigned_to_user_id' => [
                 'nullable',
                 'integer',

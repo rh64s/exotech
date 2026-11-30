@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Profile\UpdatePasswordRequest;
+use App\Http\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,11 +15,9 @@ class ProfilePasswordController extends Controller
         return Inertia::render('auth/ChangePassword');
     }
 
-    public function update(UpdatePasswordRequest $request): RedirectResponse
+    public function update(UpdatePasswordRequest $request, UserService $userService): RedirectResponse
     {
-        $request->user()->update([
-            'password' => $request->validated('password'),
-        ]);
+        $userService->updatePassword($request->user(), $request->validated('password'));
 
         return back()->with('success', 'Пароль изменён.');
     }

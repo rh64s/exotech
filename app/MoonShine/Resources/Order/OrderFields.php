@@ -9,6 +9,7 @@ use App\MoonShine\Fields\FieldSet;
 use App\MoonShine\Resources\User\UserFields;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\Enum;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
@@ -40,13 +41,8 @@ final class OrderFields extends FieldSet
             'price' => Number::make(self::LABELS['price'], 'price')
                 ->step(0.01)
                 ->required(),
-            'status' => Select::make(self::LABELS['status'], 'status')
-                ->options([
-                    OrderStatus::ON_CONSIDER->value => 'На рассмотрении',
-                    OrderStatus::IN_PROGRESS->value => 'В работе',
-                    OrderStatus::COMPLETED->value => 'Завершён',
-                    OrderStatus::DENIED->value => 'Отклонён',
-                ])
+            'status' => Enum::make(self::LABELS['status'], 'status')
+                ->attach(OrderStatus::class)
                 ->required(),
             'created_at' => Date::make(self::LABELS['created_at'], 'created_at'),
             'updated_at' => Date::make(self::LABELS['updated_at'], 'updated_at'),

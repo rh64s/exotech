@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\ChatMessageResource;
+use App\Http\Requests\Chat\CreateTicketRequest;
+use App\Http\Requests\Chat\ListChatMessagesRequest;
+use App\Http\Requests\Chat\StoreChatMessageRequest;
 use App\Http\Services\ChatService;
 use App\Models\Chat;
 use App\Models\User;
@@ -15,124 +17,67 @@ use Inertia\Response;
 
 class ChatController extends Controller
 {
-    public function index(Request $request, ChatService $support): Response
+    public function index(Request $request, ChatService $chatService): Response
     {
-        $user = $this->user($request);
-
-        return Inertia::render('chat/Chats', [
-            'chats' => fn () => $this->tickets($request, $user, $support),
-            'isStaff' => $user->isSupportStaff(),
-        ]);
+        return Inertia::render('chat/Chats', $chatService->chatsPageData($request, $this->user($request)));
     }
 
-    public function updates(Request $request, ChatService $support): JsonResponse
+    public function updates(Request $request, ChatService $chatService): JsonResponse
     {
-        return response()->json([
-            'chats' => $this->tickets($request, $this->user($request), $support),
-        ], headers: ['Cache-Control' => 'no-store']);
+        return response()->json(
+            $chatService->updatesData($request, $this->user($request)),
+            headers: ['Cache-Control' => 'no-store'],
+        );
     }
 
-    /** @return list<array<string, mixed>> */
-    private function tickets(Request $request, User $user, ChatService $support): array
+    public function createTicket(CreateTicketRequest $request, ChatService $chatService): RedirectResponse
     {
-        $query = Chat::query();
-        if (! $user->isSupportStaff()) {
-            $query->where('client_id', $user->id);
-        }
+        $validated = $request->validated();
 
-        return $query
-            ->with(['latestMessage.user:id,name,role_id', 'latestMessage.user.role', 'assignee:id,name,surname'])
-            ->withMax('messages', 'id')
-            ->orderByDesc('messages_max_id')
-            ->orderByDesc('chats.id')
-            ->get()
-            ->map(fn (Chat $chat): array => [
-                ...$support->summary($chat, $user),
-                'last_message' => $chat->latestMessage
-                    ? ChatMessageResource::make($chat->latestMessage)->resolve($request)
-                    : null,
-            ])->all();
+        return to_route('chats.show', $chatService->createTicket($request->user(), $validated['subject'], $validated['content']));
     }
 
-    public function createTicket(Request $request, ChatService $support): RedirectResponse
-    {
-        $user = $this->user($request);
-        abort_unless($user->hasRole('client'), 403);
-        $validated = $request->validate([
-            'subject' => ['required', 'string', 'max:255'],
-            'content' => ['required', 'string', 'max:4000'],
-        ]);
-
-        return to_route('chats.show', $support->createTicket($user, $validated['subject'], $validated['content']));
-    }
-
-    public function show(Request $request, Chat $chat, ChatService $support): Response
+    public function show(Request $request, Chat $chat, ChatService $chatService): Response
     {
         Gate::authorize('access-chat', $chat);
 
-        return Inertia::render('chat/Chat', [
-            'chat' => $support->summary($chat, $this->user($request)),
-        ]);
+        return Inertia::render('chat/Chat', $chatService->chatPageData($chat, $this->user($request)));
     }
 
-    public function messages(Request $request, Chat $chat, ChatService $support): JsonResponse
+    public function messages(ListChatMessagesRequest $request, Chat $chat, ChatService $chatService): JsonResponse
     {
-        Gate::authorize('access-chat', $chat);
-        $validated = $request->validate([
-            'before' => ['sometimes', 'integer', 'min:1', 'prohibits:after'],
-            'after' => ['sometimes', 'integer', 'min:1'],
-        ]);
-
-        $isRefreshing = isset($validated['after']);
-        $query = $chat->messages()->with('user:id,name');
-        if (isset($validated['before'])) {
-            $query->where('id', '<', (int) $validated['before']);
-        } elseif ($isRefreshing) {
-            $query->where('id', '>', (int) $validated['after']);
-        }
-        $messages = $query->orderBy('id', $isRefreshing ? 'asc' : 'desc')->limit(31)->get();
-
-        $page = $messages->take(30);
-        if (! $isRefreshing) {
-            $page = $page->reverse();
-        }
-
-        return response()->json([
-            'messages' => ChatMessageResource::collection($page->values())->resolve($request),
-            'has_more' => $messages->count() > 30,
-            'chat' => $support->summary($chat, $this->user($request)),
-        ], headers: ['Cache-Control' => 'no-store']);
+        return response()->json(
+            $chatService->messagesData($chat, $request->user(), $request->validated(), $request),
+            headers: ['Cache-Control' => 'no-store'],
+        );
     }
 
-    public function store(Request $request, Chat $chat, ChatService $support): JsonResponse
+    public function store(StoreChatMessageRequest $request, Chat $chat, ChatService $chatService): JsonResponse
     {
-        Gate::authorize('access-chat', $chat);
-
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'max:4000'],
-        ]);
-
-        $message = $support->addMessage($chat, $this->user($request), $validated['content']);
-
-        return response()->json(ChatMessageResource::make($message->load('user:id,name'))->resolve($request), 201);
+        return response()->json(
+            $chatService->addMessageData($chat, $request->user(), $request->validated('content'), $request),
+            201,
+        );
     }
 
-    public function claim(Request $request, Chat $chat, ChatService $support): JsonResponse
+    public function claim(Request $request, Chat $chat, ChatService $chatService): JsonResponse
     {
         $staff = $this->user($request);
         abort_unless($staff->isSupportStaff(), 403);
-        abort_unless($support->claim($chat, $staff), 409, 'Обращение уже занято или закрыто.');
+        $summary = $chatService->claim($chat, $staff);
+        abort_if($summary === null, 409, 'Обращение уже занято или закрыто.');
 
-        return response()->json($support->summary($chat->refresh(), $staff));
+        return response()->json($summary);
     }
 
-    public function release(Request $request, Chat $chat, ChatService $support): JsonResponse
+    public function release(Request $request, Chat $chat, ChatService $chatService): JsonResponse
     {
         $staff = $this->user($request);
         abort_unless($staff->isSupportStaff(), 403);
-        abort_unless($support->release($chat, $staff), 409, 'Вы больше не ответственный за это обращение.');
+        $summary = $chatService->release($chat, $staff);
+        abort_if($summary === null, 409, 'Вы больше не ответственный за это обращение.');
 
-        return response()->json($support->summary($chat->refresh(), $staff));
+        return response()->json($summary);
     }
 
     private function user(Request $request): User

@@ -4,48 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Profile\UpdateAvatarRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
+use App\Http\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, UserService $userService): Response
     {
-        $user = $request->user();
-
-        return Inertia::render('auth/Profile', [
-            'user' => [
-                ...$user->only(['name', 'surname', 'patronymic', 'phone', 'email']),
-                'avatar_url' => $user->avatar_path
-                    ? Storage::disk('public')->url($user->avatar_path)
-                    : null,
-            ],
-        ]);
+        return Inertia::render('auth/Profile', $userService->profilePageData($request->user()));
     }
 
-    public function update(UpdateProfileRequest $request): RedirectResponse
+    public function update(UpdateProfileRequest $request, UserService $userService): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $userService->updateProfile($request->user(), $request->validated());
 
         return back()->with('success', 'Данные профиля обновлены.');
     }
 
-    public function updateAvatar(UpdateAvatarRequest $request): RedirectResponse
+    public function updateAvatar(UpdateAvatarRequest $request, UserService $userService): RedirectResponse
     {
-        $user = $request->user();
-        $avatar = $request->file('avatar');
-        $extension = $avatar->extension();
-        $path = "avatars/{$user->id}.{$extension}";
-
-        if ($user->avatar_path && $user->avatar_path !== $path) {
-            Storage::disk('public')->delete($user->avatar_path);
-        }
-
-        $avatar->storeAs('avatars', "{$user->id}.{$extension}", 'public');
-        $user->forceFill(['avatar_path' => $path])->save();
+        $userService->updateAvatar($request->user(), $request->validated('avatar'));
 
         return back()->with('success', 'Аватар обновлён.');
     }

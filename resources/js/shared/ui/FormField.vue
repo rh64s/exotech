@@ -11,6 +11,8 @@ const props = withDefaults(
         /** Уникальный id поля (нужен для label и ошибок). */
         id: string;
         type?: string;
+        inputmode?: 'decimal' | 'numeric';
+        maxlength?: number;
         /** маска на текст */
         mask?: string;
         /** Текст ошибки валидации. */
@@ -41,6 +43,8 @@ const errorId = computed(() => `${props.id}-error`);
             v-model="model"
             v-maska="mask"
             :type="type"
+            :inputmode="inputmode"
+            :maxlength="maxlength"
             :autocomplete="autocomplete"
             :placeholder="placeholder"
             :required="required"
@@ -50,7 +54,12 @@ const errorId = computed(() => `${props.id}-error`);
             class="form-field__input text-p"
             :class="{ 'form-field__input_error': error }"
         />
-        <p v-if="error" :id="errorId" class="form-field__error text-small">
+        <p
+            v-if="error"
+            :id="errorId"
+            class="form-field__error text-small"
+            role="alert"
+        >
             {{ error }}
         </p>
     </div>

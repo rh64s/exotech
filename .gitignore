@@ -42,11 +42,3 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
-/tests/*
-!/tests/Feature/
-/tests/Feature/*
-!/tests/Feature/Http/
-/tests/Feature/Http/*
-!/tests/Feature/Http/Controllers/
-/tests/Feature/Http/Controllers/*
-!/tests/Feature/Http/Controllers/ChatControllerTest.php

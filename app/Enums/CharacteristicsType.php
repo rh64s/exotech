@@ -9,6 +9,16 @@ enum CharacteristicsType: string
     case Boolean = 'bool';
     case Float = 'float';
 
+    public function toString(): string
+    {
+        return match ($this) {
+            self::String => 'Строка',
+            self::Integer => 'Целое число',
+            self::Float => 'Дробное число',
+            self::Boolean => 'Логическое',
+        };
+    }
+
     public function valueColumn(): string
     {
         return 'value_'.$this->value;

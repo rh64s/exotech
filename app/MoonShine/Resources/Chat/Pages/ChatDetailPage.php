@@ -28,6 +28,8 @@ class ChatDetailPage extends DetailPage
             'name',
             'need_expert_help',
             'is_active',
+            'client_id',
+            'assigned_to_user_id',
             'created_at',
         ]);
     }

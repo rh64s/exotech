@@ -4,6 +4,7 @@ namespace App\Http\Requests\Catalog;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
 
 class CatalogShowRequest extends FormRequest
 {
@@ -28,8 +29,8 @@ class CatalogShowRequest extends FormRequest
             'characteristic_values' => ['sometimes', 'array', 'list', 'max:50'],
             'characteristic_values.*' => ['required', 'integer', 'min:1', 'distinct'],
             'search' => ['nullable', 'string', 'max:100'],
-            'min_price' => ['nullable', 'numeric', 'min:0'],
-            'max_price' => ['nullable', 'numeric', 'min:0', ...($this->filled('min_price') ? ['gte:min_price'] : [])],
+            'min_price' => ['bail', 'nullable', 'numeric', 'min:0'],
+            'max_price' => ['bail', 'nullable', 'numeric', 'min:0', ...(is_numeric($this->input('min_price')) ? ['gte:min_price'] : [])],
             ...match (true) {
                 $this->routeIs('catalog.frames') => [
                     'max_weight_g' => ['nullable', 'integer', 'min:0'],
@@ -48,5 +49,20 @@ class CatalogShowRequest extends FormRequest
                 default => [],
             },
         ];
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        $previous = parent::getRedirectUrl();
+
+        if (! $this->isMethod('GET') || ! $this->routeIs('catalog.frames', 'schemes.show')) {
+            return $previous;
+        }
+
+        $previousRequest = Request::create($previous);
+
+        return $previousRequest->url() === $this->url() && $previousRequest->fullUrl() !== $this->fullUrl()
+            ? $previous
+            : $this->url();
     }
 }

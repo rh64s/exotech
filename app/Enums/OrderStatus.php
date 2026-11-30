@@ -9,6 +9,16 @@ enum OrderStatus: string
     case DENIED = 'denied';
     case ON_CONSIDER = 'consider';
 
+    public function toString(): string
+    {
+        return match ($this) {
+            self::ON_CONSIDER => 'На рассмотрении',
+            self::IN_PROGRESS => 'В работе',
+            self::COMPLETED => 'Завершён',
+            self::DENIED => 'Отклонён',
+        };
+    }
+
     /**
      * Get all enum values.
      *

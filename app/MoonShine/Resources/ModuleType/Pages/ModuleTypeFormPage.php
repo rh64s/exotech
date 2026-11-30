@@ -31,7 +31,6 @@ class ModuleTypeFormPage extends FormPage
                 'id',
                 'name',
                 'description',
-                'category_id',
             ])),
         ];
     }

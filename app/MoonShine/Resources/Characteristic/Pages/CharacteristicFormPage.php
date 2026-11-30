@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Characteristic\Pages;
 
+use App\Enums\CharacteristicsType;
 use App\MoonShine\Resources\Characteristic\CharacteristicFields;
 use App\MoonShine\Resources\Characteristic\CharacteristicResource;
+use Illuminate\Validation\Rule;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
@@ -48,7 +50,7 @@ class CharacteristicFormPage extends FormPage
 
     protected function rules(DataWrapperContract $item): array
     {
-        return [];
+        return ['data_type' => ['required', Rule::enum(CharacteristicsType::class)]];
     }
 
     /**

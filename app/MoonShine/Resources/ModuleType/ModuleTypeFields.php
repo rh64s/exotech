@@ -19,7 +19,6 @@ final class ModuleTypeFields extends FieldSet
         'id' => 'ID',
         'name' => 'Название',
         'description' => 'Описание',
-        'category_id' => 'Категория',
     ];
 
     /**
@@ -30,7 +29,7 @@ final class ModuleTypeFields extends FieldSet
         return [
             'id' => ID::make(),
             'name' => Text::make(self::LABELS['name'], 'name')->required(),
-            'description' => Textarea::make(self::LABELS['description'], 'description')
+            'description' => Textarea::make(self::LABELS['description'], 'description'),
         ];
     }
 }

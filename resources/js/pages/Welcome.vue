@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { Head, Link } from "@inertiajs/vue3";
-import { frames } from "@/routes/catalog";
-import { ref } from "vue";
-import Button from "@/shared/ui/Button.vue";
+import { Head, Link } from '@inertiajs/vue3';
+import { frames } from '@/routes/catalog';
+import Button from '@/shared/ui/Button.vue';
 import {
     ConfiguratorPreview,
     ReadyBuildCard,
     SupportTypeCard,
-} from "@/widgets/welcome";
-import CatalogSearch from "@/assets/svg/CatalogSearch.vue";
-import Arrow from "@/assets/svg/Arrow.vue";
+} from '@/widgets/welcome';
+import Arrow from '@/assets/svg/Arrow.vue';
 
 type Task = {
     index: string;
@@ -38,91 +36,82 @@ type SupportType = {
 
 const tasks: Task[] = [
     {
-        index: "1",
-        title: "Под вашу задачу",
-        description: "Работа, движение, исследования",
+        index: '1',
+        title: 'Под вашу задачу',
+        description: 'Работа, движение, исследования',
     },
     {
-        index: "2",
-        title: "Заводской каркас",
-        description: "Выбирайте аксессуары для свободных креплений",
+        index: '2',
+        title: 'Заводской каркас',
+        description: 'Выбирайте аксессуары для свободных креплений',
     },
     {
-        index: "3",
-        title: "От идеи к прототипу",
-        description: "Сохраняйте и сравнивайте сборки",
+        index: '3',
+        title: 'От идеи к прототипу',
+        description: 'Сохраняйте и сравнивайте сборки',
     },
 ];
-
-const catalogFilters = [
-    "Все сборки",
-    "Для работы",
-    "Для движения",
-    "Для исследований",
-];
-
-const activeFilter = ref(catalogFilters[0]);
 
 const readyBuilds: ReadyBuild[] = [
     {
-        href: "#",
-        label: "Пассивный",
-        title: "Поддержка в работе",
-        description: "Плечи и спина · без электропривода",
-        imageAlt: "Экзоскелет для поддержки в работе",
+        href: '#',
+        label: 'Пассивный',
+        title: 'Поддержка в работе',
+        description: 'Плечи и спина · без электропривода',
+        imageAlt: 'Экзоскелет для поддержки в работе',
     },
     {
-        href: "#",
-        label: "Активный",
-        title: "Поддержка движения",
-        description: "Нижняя часть тела · электропривод",
-        imageAlt: "Экзоскелет для поддержки движения",
+        href: '#',
+        label: 'Активный',
+        title: 'Поддержка движения',
+        description: 'Нижняя часть тела · электропривод',
+        imageAlt: 'Экзоскелет для поддержки движения',
     },
     {
-        href: "#",
-        label: "Гибридный",
-        title: "Основа для эксперимента",
-        description: "Комбинация модулей под вашу задачу",
-        imageAlt: "Гибридный экзоскелет для эксперимента",
+        href: '#',
+        label: 'Гибридный',
+        title: 'Основа для эксперимента',
+        description: 'Комбинация модулей под вашу задачу',
+        imageAlt: 'Гибридный экзоскелет для эксперимента',
     },
 ];
 
 const supportTypes: SupportType[] = [
     {
-        index: "1",
-        label: "Passive",
-        title: "Пассивный",
-        subtitle: "Механическая поддержка",
+        index: '1',
+        label: 'Passive',
+        title: 'Пассивный',
+        subtitle: 'Механическая поддержка',
         description:
-            "Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.",
-        note: "Без электропривода",
+            'Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.',
+        note: 'Без электропривода',
     },
     {
-        index: "2",
-        label: "Active",
-        title: "Активный",
-        subtitle: "Управляемое усилие",
+        index: '2',
+        label: 'Active',
+        title: 'Активный',
+        subtitle: 'Управляемое усилие',
         description:
-            "Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.",
-        note: "Двигатели + датчики",
+            'Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.',
+        note: 'Двигатели + датчики',
         featured: true,
     },
     {
-        index: "3",
-        label: "Hybrid",
-        title: "Гибридный",
-        subtitle: "Сочетание подходов",
+        index: '3',
+        label: 'Hybrid',
+        title: 'Гибридный',
+        subtitle: 'Сочетание подходов',
         description:
-            "Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.",
-        note: "Механика + электропривод",
+            'Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.',
+        note: 'Механика + электропривод',
     },
 ];
 </script>
 
 <template>
-    <Head title="Главная" />
-
     <div class="welcome-page">
+        <Head title="Главная" />
+
         <section class="welcome-hero-section">
             <div
                 class="welcome-hero island island-gradient-light o-hidden relative"
@@ -137,7 +126,6 @@ const supportTypes: SupportType[] = [
                     </p>
                     <div class="welcome-hero__actions">
                         <Button :href="frames.url()">Собрать экзоскелет</Button>
-                        <!-- <Link :href="frames()" class="text-link">Выбрать каркас <Arrow /></Link> -->
                     </div>
                 </div>
 
@@ -198,33 +186,6 @@ const supportTypes: SupportType[] = [
                 <Link :href="frames()" class="text-link"
                     >Подобрать основу <Arrow
                 /></Link>
-            </div>
-
-            <div class="ready-builds__toolbar">
-                <div class="catalog-filters">
-                    <button
-                        v-for="filter in catalogFilters"
-                        :key="filter"
-                        type="button"
-                        class="catalog-filter"
-                        :class="{
-                            'catalog-filter_active': activeFilter === filter,
-                        }"
-                        :aria-pressed="activeFilter === filter"
-                        @click="activeFilter = filter"
-                    >
-                        {{ filter }}
-                    </button>
-                </div>
-
-                <label class="catalog-search">
-                    <CatalogSearch></CatalogSearch>
-                    <input
-                        type="search"
-                        placeholder="Найти сборку"
-                        aria-label="Найти сборку"
-                    />
-                </label>
             </div>
 
             <div class="ready-builds__grid">
@@ -426,13 +387,6 @@ const supportTypes: SupportType[] = [
     color: var(--color-second);
 }
 
-.ready-builds__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-}
-
 .ready-builds__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -443,73 +397,6 @@ const supportTypes: SupportType[] = [
     color: var(--color-second);
     font-size: 1.2rem;
     line-height: 1.6rem;
-}
-
-.catalog-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.catalog-filter {
-    display: inline-flex;
-    align-items: center;
-    height: 40px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 20px;
-    background-color: #eaf1f4;
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: 1.3rem;
-    font-weight: 500;
-    line-height: 1.7rem;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.catalog-filter:hover {
-    background-color: var(--color-accent);
-    color: var(--color-text-light);
-}
-
-.catalog-filter_active {
-    background-color: var(--color-accent);
-    color: var(--color-text-light);
-}
-
-.catalog-search {
-    display: flex;
-    width: 312px;
-    height: 40px;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    border: 1px solid var(--color-disabled);
-    border-radius: 20px;
-    background-color: var(--color-surface);
-    color: var(--color-second);
-}
-
-.catalog-search svg {
-    flex: none;
-}
-
-.catalog-search input {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: var(--color-primary);
-    font-family: var(--font-heading);
-    font-size: 1.3rem;
-    line-height: 1.7rem;
-    outline: none;
-}
-
-.catalog-search input::placeholder {
-    color: var(--color-second);
 }
 
 .support__content {
