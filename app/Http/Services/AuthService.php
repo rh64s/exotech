@@ -12,7 +12,8 @@ class AuthService
     public function login(string $email, string $password, bool $remember): void
     {
         if (! Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
-            throw ValidationException::withMessages([
+            throw ValidationException::withMessages([ 
+                // тут login, чтобы не возиться с тем, что на форме надо под иным ключом принимать ответ от валидки
                 'login' => 'Неверный email/телефон или пароль.',
             ]);
         }
