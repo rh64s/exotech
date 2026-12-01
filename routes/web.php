@@ -5,23 +5,14 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ChatController;
-use App\Http\Controllers\MoonShine\SchemeInstallationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\WishlistController;
-use App\MoonShine\Authentication\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AppController::class, 'homePage'])->name('home');
 Route::get('/catalog/frames', [CatalogController::class, 'indexFrames'])->name('catalog.frames');
-
-Route::domain(config('moonshine.domain'))
-    ->prefix(config('moonshine.prefix'))
-    ->middleware(AdminMiddleware::class)
-    ->post('/schemes/{scheme}/installations', SchemeInstallationController::class)
-    ->whereNumber('scheme')
-    ->name('moonshine.schemes.installations.store');
 
 // ------- CHATS
 
