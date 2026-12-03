@@ -68,6 +68,14 @@ function deleteScheme(id: number): void {
             </Button>
         </header>
 
+        <p
+            v-if="$page.props.errors.scheme"
+            class="text-(--color-error)"
+            role="alert"
+        >
+            {{ $page.props.errors.scheme }}
+        </p>
+
         <p class="text-small text-(--color-second)">
             Сохранено сборок:
             <strong class="text-small text-(--color-primary)"

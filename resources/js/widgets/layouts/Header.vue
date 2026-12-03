@@ -5,6 +5,7 @@ import { home, login, register, logout } from '@/routes';
 import { frames } from '@/routes/catalog';
 import { index as builds } from '@/routes/catalog/builds';
 import { index as chats } from '@/routes/chats';
+import { index as orders } from '@/routes/orders';
 import { Button } from '@/shared/ui';
 import { index as schemes } from '@/routes/schemes';
 import { index as profile } from '@/actions/App/Http/Controllers/ProfileController';
@@ -73,6 +74,14 @@ onBeforeUnmount(() => {
                     low-padding
                 >
                     Мои сборки
+                </Button>
+                <Button
+                    v-if="page.props.auth.canOrder"
+                    :href="orders.url()"
+                    variant="ghost"
+                    low-padding
+                >
+                    Мои заказы
                 </Button>
                 <Button
                     v-if="!isGuest"

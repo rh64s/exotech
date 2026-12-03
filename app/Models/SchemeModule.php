@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $frame_slot_id
+ * @property int $module_id
+ */
 #[Fillable(['module_id', 'frame_slot_id'])]
 class SchemeModule extends Model
 {

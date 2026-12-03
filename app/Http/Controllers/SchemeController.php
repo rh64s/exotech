@@ -45,6 +45,20 @@ class SchemeController extends Controller
         return to_route('schemes.show', $schemeService->create($request->user(), $frame));
     }
 
+    public function complete(Scheme $scheme, SchemeService $schemeService): RedirectResponse
+    {
+        $schemeService->setCompleted($scheme, true);
+
+        return to_route('orders.create', $scheme);
+    }
+
+    public function reopen(Scheme $scheme, SchemeService $schemeService): RedirectResponse
+    {
+        $schemeService->setCompleted($scheme, false);
+
+        return to_route('schemes.show', $scheme);
+    }
+
     public function addModule(
         InstallModuleRequest $request,
         Scheme $scheme,

@@ -41,7 +41,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 FrameBaseResource::class,
                 SchemeResource::class,
                 CharacteristicResource::class,
-                /* ModuleCharacteristicResource::class, */
+                ModuleCharacteristicResource::class,
                 ChatResource::class,
                 MessageResource::class,
                 OrderResource::class,

@@ -48,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 return $user->id === $scheme->user_id;
             }
         );
+        Gate::define('place-orders', fn (User $user): bool => $user->hasRole('client'));
     }
 
     /**

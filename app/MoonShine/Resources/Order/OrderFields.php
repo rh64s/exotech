@@ -41,6 +41,8 @@ final class OrderFields extends FieldSet
             'price' => Number::make(self::LABELS['price'], 'price')
                 ->step(0.01)
                 ->required(),
+            'quantity' => Number::make('Количество сборок', 'quantity'),
+            'scheme_id' => Number::make('ID сборки', 'scheme_id'),
             'status' => Enum::make(self::LABELS['status'], 'status')
                 ->attach(OrderStatus::class)
                 ->required(),

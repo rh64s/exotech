@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Module\Pages;
 
+use App\Models\Module;
+use App\MoonShine\Fields\CharacteristicEditor;
 use App\MoonShine\Resources\Module\ModuleFields;
 use App\MoonShine\Resources\Module\ModuleResource;
-use App\MoonShine\Resources\ModuleCharacteristic\ModuleCharacteristicResource;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Contracts\UI\FormBuilderContract;
-use MoonShine\Laravel\Fields\Relationships\HasMany;
 use MoonShine\Laravel\Pages\Crud\FormPage;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\FormBuilder;
@@ -27,6 +27,8 @@ class ModuleFormPage extends FormPage
      */
     protected function fields(): iterable
     {
+        $module = $this->getItem();
+
         return [
             Box::make(ModuleFields::only([
                 'name',
@@ -38,8 +40,7 @@ class ModuleFormPage extends FormPage
                 'attachment_interface_id',
                 'body_zone_id',
             ])),
-            HasMany::make('Характеристики модуля', 'characteristicValues', resource: ModuleCharacteristicResource::class)
-                ->creatable(),
+            CharacteristicEditor::make($module instanceof Module ? $module : null, $this->getResource()->getUriKey()),
         ];
     }
 

@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { copy, index, prepareCopy } from '@/routes/catalog/builds';
 import { show as showModule } from '@/routes/modules';
+import { create as createOrder } from '@/routes/orders';
 import { index as schemes } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
 import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
@@ -98,6 +99,17 @@ function copyBuild() {
                 Стоимость:
                 <strong>{{ formatPrice(build.total_price) }} ₽</strong>
             </p>
+            <Button
+                v-if="!$page.props.auth.user || $page.props.auth.canOrder"
+                :href="createOrder.url(build.id)"
+                class="justify-self-start"
+            >
+                {{
+                    $page.props.auth.user
+                        ? 'Заказать сборку'
+                        : 'Войти и заказать сборку'
+                }}
+            </Button>
         </section>
 
         <section

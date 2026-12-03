@@ -31,8 +31,6 @@ class OrderFormPage extends FormPage
         return [
             Box::make(OrderFields::only([
                 'id',
-                'user_id',
-                'price',
                 'status',
             ])),
         ];

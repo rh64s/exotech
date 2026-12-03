@@ -10,6 +10,7 @@ use App\Models\SchemeModule;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -45,10 +46,11 @@ class SchemeService
             ...$this->moduleFilterService->constructorFilters($validated),
             'active_slot' => $activeSlot?->id,
         ];
-        $compatibleModules = $activeSlot?->compatibleModules();
+        $compatibleModules = $scheme->completed ? null : $activeSlot?->compatibleModules();
 
         return [
-            'scheme' => $scheme->only('id', 'name'),
+            'scheme' => $scheme->only('id', 'name', 'completed'),
+            'hasActiveOrders' => $scheme->completed && $scheme->hasActiveOrders(),
             'frameName' => $scheme->frame->module->name,
             'frameSupportTypeLabel' => $scheme->frame->support_type->toString(),
             'frameImageUrl' => $scheme->frame->module->imageUrl(),
@@ -196,6 +198,7 @@ class SchemeService
     {
         DB::transaction(function () use ($scheme, $slotId, $moduleId): void {
             $scheme = Scheme::lockForUpdate()->findOrFail($scheme->id);
+            $this->ensureEditable($scheme);
             $slot = $scheme->frame->slots()->find($slotId);
             $module = $slot?->compatibleModules()->find($moduleId);
             if (! $module) {
@@ -215,12 +218,40 @@ class SchemeService
     {
         DB::transaction(function () use ($scheme, $installationId): void {
             $scheme = Scheme::lockForUpdate()->findOrFail($scheme->id);
+            $this->ensureEditable($scheme);
             $scheme->installations()->findOrFail($installationId)->delete();
         });
     }
 
+    public function setCompleted(Scheme $scheme, bool $completed): void
+    {
+        DB::transaction(function () use ($scheme, $completed): void {
+            $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
+            Gate::authorize('update-scheme', $scheme);
+            if (! $completed && $scheme->hasActiveOrders()) {
+                throw ValidationException::withMessages(['scheme' => 'Нельзя вернуть сборку в черновик, пока у неё есть активные заказы.']);
+            }
+            $scheme->update(['completed' => $completed]);
+        });
+    }
+
+    private function ensureEditable(Scheme $scheme): void
+    {
+        if ($scheme->completed) {
+            throw ValidationException::withMessages(['scheme' => 'Верните завершённую сборку в черновик, чтобы изменить её состав.']);
+        }
+    }
+
     public function delete(Scheme $scheme): void
     {
-        $scheme->delete();
+        DB::transaction(function () use ($scheme): void {
+            $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
+            Gate::authorize('update-scheme', $scheme);
+            if ($scheme->orders()->exists()) {
+                throw ValidationException::withMessages(['scheme' => 'Нельзя удалить сборку, связанную с оформленными заказами.']);
+            }
+
+            $scheme->delete();
+        });
     }
 }

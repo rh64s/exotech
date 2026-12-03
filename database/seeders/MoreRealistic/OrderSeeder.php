@@ -3,6 +3,7 @@
 namespace Database\Seeders\MoreRealistic;
 
 use App\Enums\OrderStatus;
+use App\Http\Services\OrderService;
 use App\Models\Order;
 use App\Models\Scheme;
 use App\Models\User;
@@ -16,11 +17,11 @@ class OrderSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(): void
+    public function run(OrderService $orders): void
     {
         foreach ([
             ['anna@example.test', 'Поддержка в работе', OrderStatus::IN_PROGRESS],
-            ['igor@example.test', 'Мой грузовой каркас', OrderStatus::ON_CONSIDER],
+            ['igor@example.test', 'Поддержка в работе', OrderStatus::ON_CONSIDER],
             ['maria@example.test', 'Длительная смена', OrderStatus::COMPLETED],
             ['pavel@example.test', 'Контроль шага', OrderStatus::ON_CONSIDER],
             ['daria@example.test', 'Работа над верстаком', OrderStatus::DENIED],
@@ -31,14 +32,12 @@ class OrderSeeder extends Seeder
             ['roman@example.test', 'Осмотр на выезде', OrderStatus::DENIED],
         ] as [$email, $name, $status]) {
             $client = User::where('email', $email)->firstOrFail();
-            $scheme = Scheme::where('name', $name)
-                ->where(fn ($query) => $query->where('user_id', $client->id)
-                    ->orWhere(fn ($template) => $template->published()))
-                ->first();
-            if ($scheme === null) {
+            $scheme = Scheme::published()->where('name', $name)->first();
+            if ($scheme === null || Order::whereBelongsTo($client)->whereBelongsTo($scheme)->exists()) {
                 continue;
             }
-            Order::firstOrCreate(['user_id' => $client->id, 'price' => $scheme->frame->module->price + $scheme->modules()->sum('price'), 'status' => $status]);
+
+            $orders->place($client, $scheme, 1, $orders->quote($scheme)['token'])->update(['status' => $status]);
         }
     }
 }

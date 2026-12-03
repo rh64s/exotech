@@ -36,7 +36,7 @@ class SchemeSeeder extends Seeder
         foreach (self::TEMPLATES as $name => [$frame, $description]) {
             Scheme::updateOrCreate(
                 ['name' => $name, 'user_id' => null, 'official' => true],
-                ['frame_id' => $frames[$frame]->frame->id, 'description' => $description, 'completed' => true],
+                ['frame_id' => $frames[$frame]->frame->id, 'description' => $description],
             );
         }
 

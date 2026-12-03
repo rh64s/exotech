@@ -16,6 +16,7 @@ defineProps<{
     slot: ConstructorSlot;
     schemeId: number;
     query: FilterQuery;
+    readOnly?: boolean;
 }>();
 </script>
 
@@ -52,6 +53,7 @@ defineProps<{
                     }}</span>
                 </div>
                 <Link
+                    v-if="!readOnly"
                     :href="remove([schemeId, item.id], { query })"
                     as="button"
                     preserve-scroll

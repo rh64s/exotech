@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Frame\Pages;
 
 use App\Models\Frame;
-use App\MoonShine\Resources\Frame\FrameBaseResource;
+use App\MoonShine\Fields\CharacteristicEditor;
 use App\MoonShine\Resources\Frame\FrameFields;
 use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
@@ -29,6 +29,8 @@ class FrameFormPage extends FormPage
      */
     protected function fields(): iterable
     {
+        $frame = $this->getItem();
+
         return [
             Box::make('Экзоскелет', FrameFields::only([
                 'name',
@@ -40,6 +42,7 @@ class FrameFormPage extends FormPage
                 'max_total_weight_g',
                 'max_power_output',
             ])),
+            CharacteristicEditor::make($frame instanceof Frame ? $frame->module : null, $this->getResource()->getUriKey()),
             HasMany::make('Крепления', 'slots', resource: FrameSlotResource::class)->creatable(),
         ];
     }
@@ -92,25 +95,5 @@ class FrameFormPage extends FormPage
         return [
             ...parent::mainLayer(),
         ];
-    }
-
-    /**
-     * @return list<ComponentContract>
-     *
-     * @throws Throwable
-     */
-    protected function bottomLayer(): array
-    {
-        $frame = $this->getItem();
-        if (! $frame instanceof Frame || ! $frame->exists) {
-            return [];
-        }
-
-        $frameBaseResource = app(FrameBaseResource::class);
-        $characteristics = FrameBaseFormPage::characteristicRelation()
-            ->nowOn($frameBaseResource->getFormPage(), $frameBaseResource, ['resourceItem' => $frame->module_id])
-            ->fillCast($frame->module, $frameBaseResource->getCaster());
-
-        return [...parent::bottomLayer(), Box::make([$characteristics])];
     }
 }

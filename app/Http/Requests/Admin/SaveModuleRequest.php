@@ -45,6 +45,21 @@ class SaveModuleRequest extends FormRequest
             'weight_g' => ['required', 'integer', 'between:1,4294967295'],
             'image_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'hidden_image_path' => ['nullable', 'string', Rule::in(array_filter([$module?->image_path]))],
+            'characteristics_submitted' => ['sometimes', 'accepted'],
+            'characteristics' => ['sometimes', 'array', 'list'],
+            'characteristics.*' => ['required', 'array:characteristic_id,value'],
+            'characteristics.*.characteristic_id' => ['required', 'integer', 'min:1', 'distinct'],
+            'characteristics.*.value' => ['required'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'characteristics.*.characteristic_id.required' => 'Выберите характеристику.',
+            'characteristics.*.characteristic_id.distinct' => 'Одну характеристику нельзя выбрать дважды.',
+            'characteristics.*.value.required' => 'Введите значение характеристики.',
         ];
     }
 }

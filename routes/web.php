@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\SchemeController;
@@ -40,9 +41,18 @@ Route::middleware('auth')->controller(SchemeController::class)->group(function (
     Route::get('/frames/{frame}/schemes', 'prepare')->name('schemes.prepare');
     Route::post('/frames/{frame}/schemes', 'store')->name('schemes.store');
     Route::get('/schemes/{scheme}', 'show')->name('schemes.show');
+    Route::post('/schemes/{scheme}/completion', 'complete')->middleware('can:place-orders')->name('schemes.complete');
+    Route::delete('/schemes/{scheme}/completion', 'reopen')->name('schemes.reopen');
     Route::delete('/schemes/{scheme}', 'destroy')->name('schemes.destroy');
     Route::post('/schemes/{scheme}/installations', 'addModule')->name('schemes.install');
     Route::delete('/schemes/{scheme}/installations/{installation}', 'removeModule')->whereNumber('installation')->name('schemes.remove');
+});
+
+Route::middleware(['auth', 'can:place-orders'])->name('orders.')->controller(OrderController::class)->group(function () {
+    Route::get('/schemes/{scheme}/order', 'create')->name('create');
+    Route::post('/schemes/{scheme}/order', 'store')->middleware('throttle:10,1')->name('store');
+    Route::get('/orders', 'index')->name('index');
+    Route::get('/orders/{order}', 'show')->name('show');
 });
 
 // -------- PROFILE

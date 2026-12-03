@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import { frames } from '@/routes/catalog';
-import { index, show } from '@/routes/schemes';
+import { create as createOrder } from '@/routes/orders';
+import { complete, index, reopen, show } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
 import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 import {
@@ -20,7 +21,8 @@ import SlotCard, {
 } from '@/widgets/constructor/SlotCard.vue';
 
 const props = defineProps<{
-    scheme: { id: number; name: string };
+    scheme: { id: number; name: string; completed: boolean };
+    hasActiveOrders: boolean;
     frameName: string;
     frameSupportTypeLabel: string | null;
     frameImageUrl: string | null;
@@ -38,6 +40,8 @@ const props = defineProps<{
 }>();
 
 const activeSlot = computed(() => props.filters.active_slot);
+const confirming = ref(false);
+const completion = useForm({});
 const appliedQuery = computed(() => filterQuery(props.filters));
 const installedCount = computed(() =>
     props.slots.reduce((count, slot) => count + slot.installed.length, 0),
@@ -90,8 +94,11 @@ function slotRoute(slotId: number) {
                     {{ frameSupportTypeLabel ?? 'Тип поддержки не указан' }}
                 </p>
                 <p class="text-p text-(--color-second)">
-                    Добавляйте совместимые модули к экзоскелету. Сборка
-                    сохраняется автоматически.
+                    {{
+                        scheme.completed
+                            ? 'Сборка завершена. Чтобы изменить состав, верните её в черновик.'
+                            : 'Добавляйте совместимые модули к экзоскелету. Сборка сохраняется автоматически.'
+                    }}
                 </p>
             </div>
             <ModuleImage
@@ -118,8 +125,59 @@ function slotRoute(slotId: number) {
             {{ $page.props.flash.success }}
         </p>
 
+        <section
+            v-if="$page.props.auth.canOrder"
+            class="grid gap-3 rounded-2xl bg-(--color-surface) p-6"
+            aria-labelledby="constructor-order"
+        >
+            <h2 id="constructor-order" class="text-h3">Заказ сборки</h2>
+            <p
+                v-if="$page.props.errors.scheme"
+                role="alert"
+                class="text-(--color-error)"
+            >
+                {{ $page.props.errors.scheme }}
+            </p>
+            <p v-if="confirming && !scheme.completed" class="text-small">
+                Сборка станет завершённой, и её состав больше нельзя будет
+                менять без возврата в черновик. На следующем шаге вы выберете
+                количество перед отправкой заказа.
+            </p>
+            <p v-if="hasActiveOrders" class="text-small">
+                Состав сборки нельзя изменить, пока по ней есть активные заказы.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <template v-if="scheme.completed">
+                    <Button :href="createOrder.url(scheme.id)">Заказать</Button>
+                    <Button
+                        v-if="!hasActiveOrders"
+                        variant="secondary"
+                        :disabled="completion.processing"
+                        @click="completion.submit(reopen(scheme.id))"
+                        >Вернуть в черновик</Button
+                    >
+                </template>
+                <template v-else-if="confirming">
+                    <Button
+                        :disabled="completion.processing"
+                        @click="completion.submit(complete(scheme.id))"
+                        >Подтвердить и перейти к оформлению</Button
+                    >
+                    <Button
+                        variant="secondary"
+                        :disabled="completion.processing"
+                        @click="confirming = false"
+                        >Отмена</Button
+                    >
+                </template>
+                <Button v-else @click="confirming = true"
+                    >Завершить и заказать</Button
+                >
+            </div>
+        </section>
+
         <CatalogFilters
-            v-if="activeSlot !== null"
+            v-if="!scheme.completed && activeSlot !== null"
             :action="show.url(scheme.id)"
             :filters="filters"
             :types="facets.types"
@@ -143,9 +201,10 @@ function slotRoute(slotId: number) {
                 :slot="slot"
                 :scheme-id="scheme.id"
                 :query="appliedQuery"
+                :read-only="scheme.completed"
             >
                 <ModulePicker
-                    v-if="activeSlot === slot.id && items"
+                    v-if="!scheme.completed && activeSlot === slot.id && items"
                     :items="items.data"
                     :scheme-id="scheme.id"
                     :slot-id="slot.id"
@@ -155,7 +214,7 @@ function slotRoute(slotId: number) {
                     :has-compatible-modules="facets.types.length > 0"
                 />
                 <Link
-                    v-else-if="activeSlot !== slot.id"
+                    v-else-if="!scheme.completed && activeSlot !== slot.id"
                     :href="slotRoute(slot.id)"
                     :only="['filters', 'items', 'facets', 'flash']"
                     :reset="['items']"

@@ -2,6 +2,8 @@
 
 namespace App\Http\Services;
 
+use App\Enums\CharacteristicsType;
+use App\Models\Characteristic;
 use App\Models\Frame;
 use App\Models\Module;
 use App\Models\ModuleType;
@@ -9,6 +11,7 @@ use App\Models\Scheme;
 use App\Models\SchemeModule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class InventoryService
@@ -18,6 +21,7 @@ class InventoryService
     {
         return DB::transaction(function () use ($data, $module): Module {
             $module = $module === null ? new Module : Module::whereDoesntHave('frame')->lockForUpdate()->findOrFail($module->id);
+            $characteristicValues = $this->characteristicValuesForSync($data);
             $module->fill([
                 'module_type_id' => $data['module_type_id'],
                 'body_zone_id' => $data['body_zone_id'] ?? null,
@@ -29,6 +33,9 @@ class InventoryService
             }
 
             $this->saveProduct($module, $data);
+            if ($characteristicValues !== null) {
+                $module->characteristics()->sync($characteristicValues);
+            }
 
             return $module;
         });
@@ -40,6 +47,7 @@ class InventoryService
         return DB::transaction(function () use ($data, $frame): Frame {
             $frame = $frame === null ? new Frame : Frame::lockForUpdate()->findOrFail($frame->id);
             $module = $frame->exists ? $frame->module()->lockForUpdate()->firstOrFail() : new Module;
+            $characteristicValues = $this->characteristicValuesForSync($data);
             $limit = (int) $data['max_total_weight_g'];
             $weight = (int) $data['weight_g'];
 
@@ -64,6 +72,9 @@ class InventoryService
                 $module->module_type_id = ModuleType::firstOrCreate(['name' => ModuleType::FRAME_NAME])->id;
             }
             $this->saveProduct($module, $data);
+            if ($characteristicValues !== null) {
+                $module->characteristics()->sync($characteristicValues);
+            }
             $frame->module()->associate($module);
             $frame->fill([
                 'support_type' => $data['support_type'],
@@ -73,6 +84,71 @@ class InventoryService
 
             return $frame;
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<int, array<string, string|int|float|bool|null>>|null
+     */
+    private function characteristicValuesForSync(array $data): ?array
+    {
+        if (! isset($data['characteristics']) && ! isset($data['characteristics_submitted'])) {
+            return null;
+        }
+
+        $rows = $data['characteristics'] ?? [];
+        if ($rows === []) {
+            return [];
+        }
+
+        $characteristics = Characteristic::query()
+            ->whereKey(array_column($rows, 'characteristic_id'))
+            ->orderBy('id')
+            ->sharedLock()
+            ->get()
+            ->keyBy('id');
+
+        $errors = [];
+        $values = [];
+        foreach ($rows as $index => $row) {
+            $characteristicId = (int) $row['characteristic_id'];
+            $characteristic = $characteristics->get($characteristicId);
+            if ($characteristic === null) {
+                $errors["characteristics.$index.characteristic_id"] = 'Выбранной характеристики больше нет в справочнике.';
+
+                continue;
+            }
+
+            $type = $characteristic->data_type;
+            $value = $row['value'];
+            $rules = match ($type) {
+                CharacteristicsType::String => ['string', 'max:16383'],
+                CharacteristicsType::Integer => ['integer', 'between:-2147483648,2147483647'],
+                CharacteristicsType::Float => ['numeric', 'between:-3.402823466e38,3.402823466e38'],
+                CharacteristicsType::Boolean => ['boolean'],
+            };
+            if (Validator::make(['value' => $value], ['value' => ['bail', ...$rules]])->fails()) {
+                $errors["characteristics.$index.value"] = 'Некорректное значение характеристики «'.$characteristic->name.'». Ожидается: '.$type->toString().'.';
+
+                continue;
+            }
+
+            $values[$characteristicId] = [
+                ...array_fill_keys(CharacteristicsType::valueColumns(), null),
+                $type->valueColumn() => match ($type) {
+                    CharacteristicsType::String => (string) $value,
+                    CharacteristicsType::Integer => (int) $value,
+                    CharacteristicsType::Float => (float) $value,
+                    CharacteristicsType::Boolean => (bool) $value,
+                },
+            ];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $values;
     }
 
     public function deleteFrame(Frame $frame): bool

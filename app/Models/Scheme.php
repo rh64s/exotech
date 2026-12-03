@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Database\Factories\SchemeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,6 +38,22 @@ class Scheme extends Model
         $query->where('schemes.official', true)
             ->where('schemes.completed', true)
             ->whereNull('schemes.user_id');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->official && $this->completed && $this->user_id === null;
+    }
+
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function hasActiveOrders(): bool
+    {
+        return $this->orders()->whereIn('status', OrderStatus::active())->exists();
     }
 
     /** @return BelongsTo<Frame, $this> */

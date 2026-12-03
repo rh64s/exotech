@@ -13,12 +13,14 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int|null $scheme_id
+ * @property int $quantity
  * @property string $price
  * @property OrderStatus $status
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['user_id', 'price', 'status'])]
+#[Fillable(['user_id', 'scheme_id', 'quantity', 'price', 'status'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -33,6 +35,7 @@ class Order extends Model
     {
         return [
             'price' => 'decimal:2',
+            'quantity' => 'integer',
             'status' => OrderStatus::class,
         ];
     }
@@ -45,5 +48,11 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<Scheme, $this> */
+    public function scheme(): BelongsTo
+    {
+        return $this->belongsTo(Scheme::class);
     }
 }

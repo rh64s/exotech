@@ -9,6 +9,12 @@ enum OrderStatus: string
     case DENIED = 'denied';
     case ON_CONSIDER = 'consider';
 
+    /** @return list<self> */
+    public static function active(): array
+    {
+        return [self::ON_CONSIDER, self::IN_PROGRESS];
+    }
+
     public function toString(): string
     {
         return match ($this) {

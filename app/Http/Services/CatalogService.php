@@ -152,6 +152,7 @@ class CatalogService
             ->where('frame_slot_id', $slot->id)
             ->count();
         $reason = match (true) {
+            $scheme->completed => 'Верните завершённую сборку в черновик, чтобы изменить её состав.',
             $installedCount >= $slot->quantity => 'На этом креплении больше нет свободных мест.',
             $scheme->totalWeightGrams() + $module->weight_g > $scheme->frame->max_total_weight_g => 'Модуль превысит допустимый вес сборки.',
             default => null,

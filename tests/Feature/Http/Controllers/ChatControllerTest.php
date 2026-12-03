@@ -40,16 +40,33 @@ it('returns 401 to a guest polling the support pages', function () {
     $this->getJson(route('chats.updates'))->assertUnauthorized();
 });
 
-it('returns 404 to a non-member for each private chat action', function (string $method, string $route) {
+it('puts waiting tickets first for staff on the page and in poll updates', function () {
+    $staff = createChatUser('expert');
+    $client = createChatUser();
+    $waiting = Chat::factory()->forClient($client)->create();
+    $answered = Chat::factory()->forClient($client)->create();
+    Message::factory()->for($waiting)->for($client)->create();
+    Message::factory()->for($answered)->for($staff)->create();
+
+    $this->actingAs($staff)->get(route('chats.index'))->assertInertia(fn (Assert $page) => $page
+        ->where('chats.0.id', $waiting->id)
+        ->where('chats.1.id', $answered->id));
+
+    $this->getJson(route('chats.updates'))->assertOk()
+        ->assertJsonPath('chats.0.id', $waiting->id)
+        ->assertJsonPath('chats.1.id', $answered->id);
+});
+
+it('returns 404 to a non-member for each private chat action even with invalid input', function (string $method, string $route, array $query = []) {
     $user = createChatUser();
     $chat = Chat::factory()->create();
 
-    $this->actingAs($user)->json($method, route($route, $chat))->assertNotFound();
+    $this->actingAs($user)->json($method, route($route, ['chat' => $chat, ...$query]))->assertNotFound();
 })->with([
     'page' => ['GET', 'chats.show'],
-    'history' => ['GET', 'chats.messages'],
+    'history' => ['GET', 'chats.messages', ['before' => 0]],
     'send' => ['POST', 'chats.store'],
-    'polling' => ['GET', 'chats.message-updates'],
+    'polling' => ['GET', 'chats.message-updates', ['after' => 0]],
 ]);
 
 it('paginates older and newer messages without including other chats', function () {

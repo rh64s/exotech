@@ -21,8 +21,6 @@ use Throwable;
  */
 class ModuleIndexPage extends IndexPage
 {
-    protected bool $isLazy = true;
-
     /**
      * @return list<FieldContract>
      */

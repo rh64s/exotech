@@ -13,11 +13,15 @@ class SchemeModuleSeeder extends Seeder
     public function run(SchemeService $schemeService): void
     {
         $modules = Module::whereDoesntHave('frame')->get()->keyBy('name');
-        $templates = Scheme::published()->whereIn('name', array_keys(SchemeSeeder::TEMPLATES))
+        $templates = Scheme::where('official', true)->whereNull('user_id')->whereIn('name', array_keys(SchemeSeeder::TEMPLATES))
             ->with('frame.slots')->get()->keyBy('name');
 
         foreach (SchemeSeeder::TEMPLATES as $name => [, , $parts]) {
             $scheme = $templates[$name];
+            if ($scheme->completed) {
+                continue;
+            }
+
             foreach ($parts as $moduleName => $quantity) {
                 $module = $modules[$moduleName];
                 $slot = $scheme->frame->slots->firstOrFail(fn (FrameSlot $slot): bool => $slot->body_zone_id === $module->body_zone_id
@@ -28,6 +32,7 @@ class SchemeModuleSeeder extends Seeder
                     $schemeService->install($scheme, $slot->id, $module->id);
                 }
             }
+            $scheme->update(['completed' => true]);
         }
     }
 }

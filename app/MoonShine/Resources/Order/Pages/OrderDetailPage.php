@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Order\Pages;
 
+use App\Models\Order;
 use App\MoonShine\Resources\Order\OrderFields;
 use App\MoonShine\Resources\Order\OrderResource;
+use App\MoonShine\Resources\Scheme\SchemeResource;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Pages\Crud\DetailPage;
 use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\Table\TableBuilder;
 use Throwable;
 
@@ -26,6 +29,8 @@ class OrderDetailPage extends DetailPage
         return OrderFields::only([
             'id',
             'user_id',
+            'scheme_id',
+            'quantity',
             'price',
             'status',
             'created_at',
@@ -35,7 +40,13 @@ class OrderDetailPage extends DetailPage
 
     protected function buttons(): ListOf
     {
-        return parent::buttons();
+        $buttons = parent::buttons();
+        $order = $this->getItem();
+        if ($order instanceof Order && $order->scheme_id !== null) {
+            $buttons->add(ActionButton::make('Исходная сборка', app(SchemeResource::class)->getDetailPageUrl($order->scheme_id)));
+        }
+
+        return $buttons;
     }
 
     /**

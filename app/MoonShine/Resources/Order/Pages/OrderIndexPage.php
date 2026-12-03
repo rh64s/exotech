@@ -31,6 +31,8 @@ class OrderIndexPage extends IndexPage
         return OrderFields::only([
             'id',
             'user_id',
+            'scheme_id',
+            'quantity',
             'price',
             'status',
             'created_at',

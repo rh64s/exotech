@@ -111,7 +111,7 @@ class SchemeFormPage extends FormPage
         $components = parent::bottomLayer();
         $scheme = $this->getItem();
 
-        if (! $scheme instanceof Scheme || ! $scheme->exists) {
+        if (! $scheme instanceof Scheme || ! $scheme->exists || $scheme->completed) {
             return $components;
         }
 
