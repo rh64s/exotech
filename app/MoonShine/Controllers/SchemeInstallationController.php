@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Controllers;
 
-use MoonShine\Contracts\Core\DependencyInjection\CrudRequestContract;
+use App\Http\Services\SchemeService;
+use App\Models\Scheme;
+use App\MoonShine\Resources\Scheme\SchemeResource;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use MoonShine\Laravel\Http\Controllers\MoonShineController;
-use Symfony\Component\HttpFoundation\Response;
+use MoonShine\Support\Enums\ToastType;
 
 final class SchemeInstallationController extends MoonShineController
 {
-    public function __invoke(Request $request, Scheme $scheme, SchemeService $schemes): RedirectResponse
+    public function __invoke(Request $request, Scheme $scheme, SchemeService $schemeService): RedirectResponse
     {
         $editUrl = app(SchemeResource::class)->getFormPageUrl($scheme->id);
 
@@ -23,7 +28,7 @@ final class SchemeInstallationController extends MoonShineController
                 'module_id' => 'модуль',
             ]);
 
-            $schemes->install($scheme, (int) $validated['frame_slot_id'], (int) $validated['module_id']);
+            $schemeService->install($scheme, (int) $validated['frame_slot_id'], (int) $validated['module_id']);
         } catch (ValidationException $exception) {
             throw $exception->errorBag('scheme-installation')->redirectTo($editUrl);
         }

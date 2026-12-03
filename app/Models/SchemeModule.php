@@ -14,4 +14,10 @@ class SchemeModule extends Model
     {
         return $this->belongsTo(Module::class);
     }
+
+    /** @return BelongsTo<FrameSlot, $this> */
+    public function frameSlot(): BelongsTo
+    {
+        return $this->belongsTo(FrameSlot::class);
+    }
 }

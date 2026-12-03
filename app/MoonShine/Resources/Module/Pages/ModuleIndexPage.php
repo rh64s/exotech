@@ -31,7 +31,9 @@ class ModuleIndexPage extends IndexPage
         return ModuleFields::only([
             'id',
             'name',
+            'image_path',
             'price',
+            'weight_g',
             'module_type_id',
             'attachment_interface_id',
             'body_zone_id',

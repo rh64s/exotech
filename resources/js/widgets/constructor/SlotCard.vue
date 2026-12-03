@@ -2,13 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import { remove } from '@/routes/schemes';
 import type { FilterQuery } from '@/widgets/catalog';
+import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 
 export type ConstructorSlot = {
     id: number;
     zone: string;
     interface: string;
     quantity: number;
-    installed: { id: number; name: string }[];
+    installed: { id: number; name: string; image_url: string | null }[];
 };
 
 defineProps<{
@@ -40,12 +41,21 @@ defineProps<{
                 :key="item.id"
                 class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-(--color-surface) px-4 py-2"
             >
-                <span class="text-p">{{ item.name }}</span>
+                <div class="flex min-w-0 items-center gap-3">
+                    <ModuleImage
+                        :src="item.image_url"
+                        alt=""
+                        class="size-16 shrink-0"
+                    />
+                    <span class="text-p min-w-0 wrap-anywhere">{{
+                        item.name
+                    }}</span>
+                </div>
                 <Link
                     :href="remove([schemeId, item.id], { query })"
                     as="button"
                     preserve-scroll
-                    :only="['slots', 'totalWeight', 'flash']"
+                    :only="['slots', 'totalWeight', 'totalPrice', 'flash']"
                     class="btn btn-ghost low-padding"
                 >
                     Убрать

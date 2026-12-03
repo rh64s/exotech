@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Frame\Pages;
 
-use App\Models\Module;
-use App\Models\SchemeModule;
+use App\Models\Frame;
+use App\MoonShine\Resources\Frame\FrameBaseResource;
 use App\MoonShine\Resources\Frame\FrameFields;
 use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
-use Illuminate\Validation\Rule;
-use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Contracts\UI\FormBuilderContract;
@@ -32,10 +30,13 @@ class FrameFormPage extends FormPage
     protected function fields(): iterable
     {
         return [
-            Box::make(FrameFields::only([
-                'id',
-
-                'module_id',
+            Box::make('Экзоскелет', FrameFields::only([
+                'name',
+                'description',
+                'image_path',
+                'price',
+                'weight_g',
+                'support_type',
                 'max_total_weight_g',
                 'max_power_output',
             ])),
@@ -53,14 +54,11 @@ class FrameFormPage extends FormPage
         return parent::formButtons();
     }
 
-    protected function rules(DataWrapperContract $item): array
+    protected function getFormAction(): string
     {
-        return [
-            'module_id' => ['required', 'integer', 'exists:modules,id', Rule::unique('frames')->ignore($item->getOriginal()?->id),
-                Rule::notIn(SchemeModule::distinct()->pluck('module_id'))],
-            'max_total_weight_g' => ['required', 'integer', 'min:'.(Module::find(request()->integer('module_id'))?->weight_g ?? 1)],
-            'max_power_output' => ['nullable', 'integer', 'min:0'],
-        ];
+        return $this->isItemExists()
+            ? route('moonshine.inventory.frames.update', $this->getItem())
+            : route('moonshine.inventory.frames.store');
     }
 
     /**
@@ -103,8 +101,16 @@ class FrameFormPage extends FormPage
      */
     protected function bottomLayer(): array
     {
-        return [
-            ...parent::bottomLayer(),
-        ];
+        $frame = $this->getItem();
+        if (! $frame instanceof Frame || ! $frame->exists) {
+            return [];
+        }
+
+        $frameBaseResource = app(FrameBaseResource::class);
+        $characteristics = FrameBaseFormPage::characteristicRelation()
+            ->nowOn($frameBaseResource->getFormPage(), $frameBaseResource, ['resourceItem' => $frame->module_id])
+            ->fillCast($frame->module, $frameBaseResource->getCaster());
+
+        return [...parent::bottomLayer(), Box::make([$characteristics])];
     }
 }

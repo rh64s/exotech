@@ -2,12 +2,16 @@
 import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 import { Button, FormField } from '@/shared/ui';
+import SortField from '@/shared/ui/SortField.vue';
+import FrameSupportFilter from './FrameSupportFilter.vue';
 import {
     filterQuery,
     formatPrice,
+    productSortOptions,
     type CatalogFilterState,
     type CharacteristicFilterOption,
     type FilterOption,
+    type FrameSupportOption,
 } from './modules';
 
 const props = defineProps<{
@@ -18,22 +22,26 @@ const props = defineProps<{
     searchLabel: string;
     activeSlot?: number;
     frameLimits?: boolean;
+    supportTypes?: FrameSupportOption[];
     priceBounds?: { min: number | null; max: number | null };
 }>();
+
+const frameSortOptions = [
+    { value: 'catalog', label: 'Порядок каталога' },
+    ...productSortOptions,
+];
 
 function draft(filters?: CatalogFilterState) {
     return {
         search: filters?.search ?? '',
+        support_type: filters?.support_type ?? '',
         types: [...(filters?.types ?? [])],
         characteristic_values: [...(filters?.characteristic_values ?? [])],
         min_price: String(filters?.min_price ?? ''),
         max_price: String(filters?.max_price ?? ''),
         max_weight_g: String(filters?.max_weight_g ?? ''),
         min_total_weight_g: String(filters?.min_total_weight_g ?? ''),
-        sort:
-            props.activeSlot === undefined
-                ? undefined
-                : (filters?.sort ?? 'name'),
+        sort: filters?.sort ?? (props.frameLimits ? 'catalog' : 'name'),
     };
 }
 
@@ -89,6 +97,13 @@ function selectionError(field: 'types' | 'characteristic_values') {
                 :label="searchLabel"
                 :error="form.errors.search"
             />
+            <FrameSupportFilter
+                v-if="supportTypes"
+                id="filter-support-type"
+                v-model="form.support_type"
+                :options="supportTypes"
+                :error="form.errors.support_type"
+            />
 
             <fieldset class="grid gap-3">
                 <legend class="text-p font-semibold">Цена, ₽</legend>
@@ -121,7 +136,7 @@ function selectionError(field: 'types' | 'characteristic_values') {
                 <FormField
                     id="filter-max-weight"
                     v-model="form.max_weight_g"
-                    label="Масса каркаса до, г"
+                    label="Масса экзоскелета до, г"
                     inputmode="numeric"
                     :error="form.errors.max_weight_g"
                 />
@@ -134,34 +149,17 @@ function selectionError(field: 'types' | 'characteristic_values') {
                 />
             </template>
 
-            <div v-if="form.sort !== undefined" class="grid gap-2">
-                <label for="filter-sort" class="text-p font-semibold"
-                    >Сортировка</label
-                >
-                <select
-                    id="filter-sort"
-                    v-model="form.sort"
-                    class="text-p rounded-xl border border-(--color-mid) bg-(--color-base) p-3"
-                    :aria-invalid="form.errors.sort ? 'true' : undefined"
-                    :aria-describedby="
-                        form.errors.sort ? 'filter-sort-error' : undefined
-                    "
-                >
-                    <option value="name">По названию</option>
-                    <option value="price_asc">Сначала дешевле</option>
-                    <option value="price_desc">Сначала дороже</option>
-                </select>
-                <p
-                    v-if="form.errors.sort"
-                    id="filter-sort-error"
-                    class="text-small text-(--color-error)"
-                >
-                    {{ form.errors.sort }}
-                </p>
-            </div>
+            <SortField
+                id="filter-sort"
+                v-model="form.sort"
+                :options="frameLimits ? frameSortOptions : productSortOptions"
+                :error="form.errors.sort"
+            />
 
             <fieldset
-                v-if="types.length || selectionError('types')"
+                v-if="
+                    !supportTypes && (types.length || selectionError('types'))
+                "
                 class="flex flex-wrap gap-3"
             >
                 <legend class="text-p font-semibold">Тип</legend>

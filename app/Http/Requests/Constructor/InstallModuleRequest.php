@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Constructor;
 
+use App\Http\Requests\Catalog\CatalogShowRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,7 +34,7 @@ class InstallModuleRequest extends FormRequest
             'characteristic_values.*' => ['required', 'integer', 'min:1', 'distinct'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0', ...($this->filled('min_price') ? ['gte:min_price'] : [])],
-            'sort' => ['nullable', 'in:price_asc,price_desc,name'],
+            'sort' => ['nullable', 'in:'.CatalogShowRequest::PRODUCT_SORTS],
         ];
     }
 

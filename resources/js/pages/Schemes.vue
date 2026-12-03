@@ -1,13 +1,41 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { watch } from 'vue';
 import { frames } from '@/routes/catalog';
-import { destroy } from '@/routes/schemes';
+import { destroy, index } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
+import SortField from '@/shared/ui/SortField.vue';
 import SchemeCard, {
     type SavedScheme,
 } from '@/widgets/constructor/SchemeCard.vue';
 
-defineProps<{ schemes: SavedScheme[]; limit: number }>();
+const props = defineProps<{
+    schemes: SavedScheme[];
+    limit: number;
+    sort: string;
+}>();
+
+const form = useForm({ sort: props.sort });
+const sortOptions = [
+    { value: 'newest', label: 'Сначала новые' },
+    { value: 'oldest', label: 'Сначала старые' },
+    { value: 'name', label: 'По названию' },
+];
+
+watch(
+    () => props.sort,
+    (sort) => {
+        form.sort = sort;
+    },
+);
+
+function sortSchemes() {
+    form.get(index.url(), {
+        preserveScroll: true,
+        preserveState: true,
+        replace: true,
+    });
+}
 
 function deleteScheme(id: number): void {
     if (
@@ -15,7 +43,7 @@ function deleteScheme(id: number): void {
             'Удалить эту сборку со всеми установленными аксессуарами?',
         )
     ) {
-        router.delete(destroy.url(id));
+        router.delete(destroy.url(id, { query: { sort: props.sort } }));
     }
 }
 </script>
@@ -46,6 +74,24 @@ function deleteScheme(id: number): void {
                 >{{ schemes.length }} из {{ limit }}</strong
             >
         </p>
+        <form
+            v-if="schemes.length"
+            class="justify-self-start"
+            @submit.prevent="sortSchemes"
+        >
+            <fieldset
+                :disabled="form.processing"
+                class="flex flex-wrap items-end gap-3"
+            >
+                <SortField
+                    id="saved-scheme-sort"
+                    v-model="form.sort"
+                    :options="sortOptions"
+                    :error="form.errors.sort"
+                />
+                <Button type="submit" variant="secondary">Применить</Button>
+            </fieldset>
+        </form>
 
         <section
             v-if="schemes.length"
@@ -79,8 +125,8 @@ function deleteScheme(id: number): void {
             </p>
             <h2 class="text-h3">Здесь появятся ваши сборки</h2>
             <p class="text-p max-w-[52rem] text-(--color-second)">
-                Выберите подходящий каркас — затем добавьте совместимые модули и
-                сохраните свою конфигурацию.
+                Выберите подходящий экзоскелет — затем добавьте совместимые
+                модули и сохраните свою конфигурацию.
             </p>
             <Button v-if="limit > 0" :href="frames.url()">
                 Начать сборку <span class="text-p" aria-hidden="true">→</span>

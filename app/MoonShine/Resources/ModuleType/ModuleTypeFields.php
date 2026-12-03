@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\ModuleType;
 
 use App\MoonShine\Fields\FieldSet;
 use MoonShine\Contracts\UI\FieldContract;
+use MoonShine\Laravel\Fields\Relationships\HasMany;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
@@ -19,6 +20,7 @@ final class ModuleTypeFields extends FieldSet
         'id' => 'ID',
         'name' => 'Название',
         'description' => 'Описание',
+        'modules' => 'Модули',
     ];
 
     /**
@@ -30,6 +32,7 @@ final class ModuleTypeFields extends FieldSet
             'id' => ID::make(),
             'name' => Text::make(self::LABELS['name'], 'name')->required(),
             'description' => Textarea::make(self::LABELS['description'], 'description'),
+            'modules' => HasMany::make(self::LABELS['modules'], 'modules')
         ];
     }
 }

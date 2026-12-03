@@ -8,6 +8,7 @@ use App\MoonShine\Resources\AttachmentInterface\AttachmentInterfaceResource;
 use App\MoonShine\Resources\BodyZone\BodyZoneResource;
 use App\MoonShine\Resources\Characteristic\CharacteristicResource;
 use App\MoonShine\Resources\Chat\ChatResource;
+use App\MoonShine\Resources\Frame\FrameBaseResource;
 use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
 use App\MoonShine\Resources\Message\MessageResource;
@@ -37,9 +38,10 @@ class MoonShineServiceProvider extends ServiceProvider
                 ModuleTypeResource::class,
                 ModuleResource::class,
                 FrameResource::class,
+                FrameBaseResource::class,
                 SchemeResource::class,
                 CharacteristicResource::class,
-                ModuleCharacteristicResource::class,
+                /* ModuleCharacteristicResource::class, */
                 ChatResource::class,
                 MessageResource::class,
                 OrderResource::class,

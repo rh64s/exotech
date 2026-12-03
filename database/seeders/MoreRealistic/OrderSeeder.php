@@ -21,9 +21,23 @@ class OrderSeeder extends Seeder
         foreach ([
             ['anna@example.test', 'Поддержка в работе', OrderStatus::IN_PROGRESS],
             ['igor@example.test', 'Мой грузовой каркас', OrderStatus::ON_CONSIDER],
+            ['maria@example.test', 'Длительная смена', OrderStatus::COMPLETED],
+            ['pavel@example.test', 'Контроль шага', OrderStatus::ON_CONSIDER],
+            ['daria@example.test', 'Работа над верстаком', OrderStatus::DENIED],
+            ['maxim@example.test', 'Активная конфигурация', OrderStatus::IN_PROGRESS],
+            ['olga@example.test', 'Работа при слабом свете', OrderStatus::COMPLETED],
+            ['timur@example.test', 'Перенос инструмента', OrderStatus::ON_CONSIDER],
+            ['vera@example.test', 'Регулируемая опора', OrderStatus::IN_PROGRESS],
+            ['roman@example.test', 'Осмотр на выезде', OrderStatus::DENIED],
         ] as [$email, $name, $status]) {
             $client = User::where('email', $email)->firstOrFail();
-            $scheme = Scheme::where('name', $name)->firstOrFail();
+            $scheme = Scheme::where('name', $name)
+                ->where(fn ($query) => $query->where('user_id', $client->id)
+                    ->orWhere(fn ($template) => $template->published()))
+                ->first();
+            if ($scheme === null) {
+                continue;
+            }
             Order::firstOrCreate(['user_id' => $client->id, 'price' => $scheme->frame->module->price + $scheme->modules()->sum('price'), 'status' => $status]);
         }
     }

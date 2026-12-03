@@ -25,9 +25,12 @@ class ModuleResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
+            'image_url' => $this->imageUrl(),
             'price' => $this->price,
             'weight_g' => $this->weight_g,
             'frame_id' => $this->whenHas('frame_id', fn (mixed $id): int => (int) $id),
+            'support_type' => $this->whenLoaded('frame', fn () => $this->frame->support_type->value),
+            'support_type_label' => $this->whenLoaded('frame', fn () => $this->frame->support_type->toString()),
             'module_type' => [
                 'name' => $this->moduleType->name,
             ],
@@ -46,7 +49,6 @@ class ModuleResource extends JsonResource
                 ])
                 ->filter(fn (array $characteristic): bool => $characteristic['value'] !== '')
                 ->values()),
-            'is_in_wishlist' => $this->whenHas('is_in_wishlist', fn (mixed $saved): bool => (bool) $saved),
         ];
     }
 

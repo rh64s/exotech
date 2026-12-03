@@ -12,11 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
  * @property string $name
  * @property string|null $description
+ * @property string|null $image_path
  * @property string $price
  * @property int $module_type_id
  * @property int $weight_g
@@ -28,6 +30,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'name',
     'description',
+    'image_path',
     'price',
     'weight_g',
     'module_type_id',
@@ -43,6 +46,13 @@ class Module extends Model
     public function frame(): HasOne
     {
         return $this->hasOne(Frame::class);
+    }
+
+    public function imageUrl(): ?string
+    {
+        return filled($this->image_path)
+            ? Storage::disk('public')->url($this->image_path)
+            : null;
     }
 
     /**
@@ -121,10 +131,5 @@ class Module extends Model
             'module_id',
             'scheme_id',
         )->withPivot('id', 'frame_slot_id');
-    }
-
-    public function wishlistedByUsers(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'wishlist');
     }
 }

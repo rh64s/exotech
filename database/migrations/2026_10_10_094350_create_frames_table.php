@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('frames', function (Blueprint $table) {
             $table->id();
             $table->foreignId('module_id')->unique()->constrained('modules');
+            $table->enum('support_type', ['active', 'passive', 'hybrid']);
             $table->unsignedInteger('max_total_weight_g');
             $table->unsignedInteger('max_power_output')->nullable();
         });

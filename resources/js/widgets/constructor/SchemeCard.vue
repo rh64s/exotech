@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { show } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
+import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 import { formatPrice } from '@/widgets/catalog/modules';
 
 export type SavedScheme = {
     id: number;
     name: string;
     frame_name: string;
+    frame_image_url: string | null;
     frame_price: string | number;
     installations_count: number;
 };
@@ -36,12 +38,11 @@ defineEmits<{ remove: [] }>();
         </div>
 
         <div class="flex items-center gap-6">
-            <span
-                class="text-small grid size-24 shrink-0 place-items-center rounded-2xl bg-(--color-mid) font-extrabold text-(--color-accent)"
-                aria-hidden="true"
-            >
-                EXO
-            </span>
+            <ModuleImage
+                :src="scheme.frame_image_url"
+                alt=""
+                class="size-24 shrink-0"
+            />
             <div class="grid min-w-0 gap-2">
                 <h2 class="text-h3 wrap-anywhere">{{ scheme.name }}</h2>
                 <p class="text-small wrap-anywhere text-(--color-second)">

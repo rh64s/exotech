@@ -1,27 +1,18 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { frames } from '@/routes/catalog';
-import Button from '@/shared/ui/Button.vue';
-import {
-    ConfiguratorPreview,
-    ReadyBuildCard,
-    SupportTypeCard,
-} from '@/widgets/welcome';
-import Arrow from '@/assets/svg/Arrow.vue';
+import { Head, Link } from "@inertiajs/vue3";
+import { frames } from "@/routes/catalog";
+import { index as builds, show as showBuild } from "@/routes/catalog/builds";
+import { index as chats } from "@/routes/chats";
+import Button from "@/shared/ui/Button.vue";
+import { ReadyBuildCard, SupportTypeCard } from "@/widgets/welcome";
+import Arrow from "@/assets/svg/Arrow.vue";
+import type { CatalogBuild } from "@/widgets/catalog/builds";
 
+defineProps<{ featuredBuilds: CatalogBuild[] }>();
 type Task = {
     index: string;
     title: string;
     description: string;
-};
-
-type ReadyBuild = {
-    href: string;
-    imageSrc?: string;
-    label: string;
-    title: string;
-    description: string;
-    imageAlt: string;
 };
 
 type SupportType = {
@@ -36,74 +27,49 @@ type SupportType = {
 
 const tasks: Task[] = [
     {
-        index: '1',
-        title: 'Под вашу задачу',
-        description: 'Работа, движение, исследования',
+        index: "1",
+        title: "Под вашу задачу",
+        description: "Работа, движение, исследования",
     },
     {
-        index: '2',
-        title: 'Заводской каркас',
-        description: 'Выбирайте аксессуары для свободных креплений',
+        index: "2",
+        title: "Экзоскелет",
+        description: "Выбирайте аксессуары для свободных креплений",
     },
     {
-        index: '3',
-        title: 'От идеи к прототипу',
-        description: 'Сохраняйте и сравнивайте сборки',
-    },
-];
-
-const readyBuilds: ReadyBuild[] = [
-    {
-        href: '#',
-        label: 'Пассивный',
-        title: 'Поддержка в работе',
-        description: 'Плечи и спина · без электропривода',
-        imageAlt: 'Экзоскелет для поддержки в работе',
-    },
-    {
-        href: '#',
-        label: 'Активный',
-        title: 'Поддержка движения',
-        description: 'Нижняя часть тела · электропривод',
-        imageAlt: 'Экзоскелет для поддержки движения',
-    },
-    {
-        href: '#',
-        label: 'Гибридный',
-        title: 'Основа для эксперимента',
-        description: 'Комбинация модулей под вашу задачу',
-        imageAlt: 'Гибридный экзоскелет для эксперимента',
+        index: "3",
+        title: "От идеи к прототипу",
+        description: "Сохраняйте сборки и возвращайтесь к ним позже",
     },
 ];
 
 const supportTypes: SupportType[] = [
     {
-        index: '1',
-        label: 'Passive',
-        title: 'Пассивный',
-        subtitle: 'Механическая поддержка',
+        index: "1",
+        label: "Passive",
+        title: "Пассивный",
+        subtitle: "Механическая поддержка",
         description:
-            'Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.',
-        note: 'Без электропривода',
+            "Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.",
+        note: "Без электропривода",
     },
     {
-        index: '2',
-        label: 'Active',
-        title: 'Активный',
-        subtitle: 'Управляемое усилие',
+        index: "2",
+        label: "Active",
+        title: "Активный",
+        subtitle: "Управляемое усилие",
         description:
-            'Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.',
-        note: 'Двигатели + датчики',
-        featured: true,
+            "Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.",
+        note: "Двигатели + датчики",
     },
     {
-        index: '3',
-        label: 'Hybrid',
-        title: 'Гибридный',
-        subtitle: 'Сочетание подходов',
+        index: "3",
+        label: "Hybrid",
+        title: "Гибридный",
+        subtitle: "Сочетание подходов",
         description:
-            'Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.',
-        note: 'Механика + электропривод',
+            "Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.",
+        note: "Механика + электропривод",
     },
 ];
 </script>
@@ -118,20 +84,25 @@ const supportTypes: SupportType[] = [
             >
                 <div class="welcome-hero__content">
                     <h1 class="text-h1 welcome-hero__title">
-                        Экзоскелет<br />под вашу задачу.
+                        Модульный экзоскелет<br />под любую задачу.
                     </h1>
                     <p class="text-p welcome-hero__text">
-                        Соберите свой экзоскелет или выберите готовую сборку.<br />
-                        Сохраняйте прототипы и возвращайтесь к своим идеям.
+                        Выберите основу и добавьте совместимые модули или
+                        возьмите готовую конфигурацию за основу.
                     </p>
                     <div class="welcome-hero__actions">
-                        <Button :href="frames.url()">Собрать экзоскелет</Button>
+                        <Button :href="frames.url()"
+                            >Выбрать экзоскелет как основу</Button
+                        >
+                        <Button :href="builds.url()" variant="secondary"
+                            >Готовые сборки экзоскелетов</Button
+                        >
                     </div>
                 </div>
 
                 <div class="welcome-hero__image">
                     <img
-                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+                        src="/images/exo1.png"
                         alt="Человек в экзоскелете, его руки поднимают тяжёлый груз"
                     />
                 </div>
@@ -163,14 +134,18 @@ const supportTypes: SupportType[] = [
                         Соберите свой<br />экзоскелет
                     </h2>
                     <p class="text-p configurator__text">
-                        Выберите заводской каркас и навесное оборудование.<br />
+                        Выберите экзоскелет и навесное оборудование.<br />
                         Конфигуратор поможет проверить совместимость<br />
                         и сохранить сборку как прототип.
                     </p>
                     <Button :href="frames.url()">Начать сборку</Button>
                 </div>
-
-                <ConfiguratorPreview />
+                <div class="configurator__img">
+                    <img
+                        src="/images/configurator_preview.png"
+                        alt="Превью конфигуратора, где человек добавляет модули в экзоскелет"
+                    />
+                </div>
             </div>
         </section>
 
@@ -179,32 +154,38 @@ const supportTypes: SupportType[] = [
                 <div>
                     <h2 class="text-h2">Готовые сборки</h2>
                     <p class="text-p ready-builds__subtitle">
-                        Готовые концепции, которые можно изучить и адаптировать
-                        под себя.
+                        Готовые конфигурации для конструктора. Посмотрите состав
+                        и настройте свою копию.
                     </p>
                 </div>
-                <Link :href="frames()" class="text-link"
-                    >Подобрать основу <Arrow
+                <Link :href="builds()" class="text-link"
+                    >Все готовые сборки <Arrow
                 /></Link>
             </div>
 
-            <div class="ready-builds__grid">
+            <div v-if="featuredBuilds.length" class="ready-builds__grid">
                 <ReadyBuildCard
-                    v-for="build in readyBuilds"
-                    :key="build.title"
-                    v-bind="build"
+                    v-for="build in featuredBuilds"
+                    :key="build.id"
+                    :href="showBuild.url(build.id)"
+                    :label="
+                        build.support_type_label ?? 'Тип поддержки не указан'
+                    "
+                    :title="build.name"
+                    :description="build.description"
+                    :image-url="build.frame_image_url"
+                    :image-alt="`Каркас: ${build.frame_name}`"
                 />
             </div>
-
-            <p class="ready-builds__note">
-                Концепции сборок. Состав можно изменить в конфигураторе.
+            <p v-else class="ready-builds__note">
+                Готовых конфигураций пока нет.
             </p>
         </section>
 
         <section class="support island">
             <div class="support__content">
                 <h2 class="text-h2 support__title">
-                    Какой экзоскелет вам подходит
+                    Какие экзоскелеты мы создаём
                 </h2>
 
                 <div class="support__grid">
@@ -226,7 +207,7 @@ const supportTypes: SupportType[] = [
                         Расскажите о своей задаче. Поможем разобраться<br />
                         в типах экзоскелетов и выбрать основу для сборки.
                     </p>
-                    <Button href="#" external>Получить консультацию</Button>
+                    <Button :href="chats.url()">Написать специалисту</Button>
                 </div>
             </div>
         </section>
@@ -272,15 +253,20 @@ const supportTypes: SupportType[] = [
     gap: 24px;
 }
 
-.welcome-hero__image {
+.welcome-hero__image,
+.configurator__img {
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: 18px;
     background-color: var(--color-image-placeholder);
 }
+.configurator__img {
+    aspect-ratio: 0;
+}
 
-.welcome-hero__image img {
+.welcome-hero__image img,
+.configurator__img img {
     display: block;
     width: 100%;
     height: 100%;

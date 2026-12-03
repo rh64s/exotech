@@ -4,6 +4,7 @@ import { formatPrice } from '@/widgets/catalog';
 defineProps<{
     frameName: string;
     framePrice: string | number;
+    totalPrice: number;
     installedCount: number;
     totalWeight: number;
     weightLimit: number;
@@ -16,13 +17,25 @@ defineProps<{
         aria-label="Сводка сборки"
     >
         <div>
-            <dt class="text-small text-(--color-second)">Выбранный каркас</dt>
+            <dt class="text-small text-(--color-second)">
+                Выбранный экзоскелет
+            </dt>
             <dd class="text-p font-semibold">{{ frameName }}</dd>
         </div>
         <div>
-            <dt class="text-small text-(--color-second)">Стоимость каркаса</dt>
+            <dt class="text-small text-(--color-second)">
+                Стоимость экзоскелета
+            </dt>
             <dd class="text-p font-semibold">
                 {{ formatPrice(framePrice) }} ₽
+            </dd>
+        </div>
+        <div>
+            <dt class="text-small text-(--color-second)">
+                Примерная стоимость сборки
+            </dt>
+            <dd class="text-p font-semibold">
+                {{ formatPrice(totalPrice) }} ₽
             </dd>
         </div>
         <div>

@@ -11,6 +11,7 @@ use App\MoonShine\Fields\FieldSet;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
+use MoonShine\UI\Fields\Image;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
@@ -43,11 +44,17 @@ final class ModuleFields extends FieldSet
             'weight_g' => Number::make('Масса, г', 'weight_g')->min(1)->required(),
             'name' => Text::make(self::LABELS['name'], 'name')->required(),
             'description' => Textarea::make(self::LABELS['description'], 'description'),
+            'image_path' => Image::make('Изображение', 'image_path')
+                ->disk('public')
+                ->dir('modules')
+                ->allowedExtensions(['jpg', 'jpeg', 'png', 'webp'])
+                ->removable()
+                ->disableDeleteFiles(),
             'price' => Number::make(self::LABELS['price'], 'price')
                 ->step(0.01)
                 ->required(),
             'module_type_id' => Select::make(self::LABELS['module_type_id'], 'module_type_id')
-                ->options(static fn (): array => ModuleType::query()->pluck('name', 'id')->toArray())
+                ->options(static fn (): array => ModuleType::query()->where('name', '!=', ModuleType::FRAME_NAME)->orderBy('name')->pluck('name', 'id')->toArray())
                 ->required(),
             'attachment_interface_id' => Select::make(
                 self::LABELS['attachment_interface_id'],

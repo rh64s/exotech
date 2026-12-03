@@ -16,12 +16,18 @@ class AttachmentInterfaceSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (AttachmentInterfaceType::cases() as $type) {
-            $name = match ($type) {
-                AttachmentInterfaceType::Mechanical => 'Монтажная рейка М6',
-                AttachmentInterfaceType::Electrical => 'Разъём питания и данных 24 В',
-                AttachmentInterfaceType::Other => 'Текстильная петля 40 мм',
-            };
+        foreach ([
+            'Монтажная рейка М6' => AttachmentInterfaceType::Mechanical,
+            'Быстросъёмный замок' => AttachmentInterfaceType::Mechanical,
+            'Шарнирная опора' => AttachmentInterfaceType::Mechanical,
+            'Паз Т-образный' => AttachmentInterfaceType::Mechanical,
+            'Разъём питания и данных 24 В' => AttachmentInterfaceType::Electrical,
+            'Разъём питания 12 В' => AttachmentInterfaceType::Electrical,
+            'Разъём датчика' => AttachmentInterfaceType::Electrical,
+            'Текстильная петля 40 мм' => AttachmentInterfaceType::Other,
+            'Стропа 25 мм' => AttachmentInterfaceType::Other,
+            'Лента-липучка' => AttachmentInterfaceType::Other,
+        ] as $name => $type) {
             AttachmentInterface::updateOrCreate(['name' => $name], ['type' => $type]);
         }
     }

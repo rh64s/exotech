@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FrameSupportType;
 use Database\Factories\FrameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -15,13 +16,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $module_id
  * @property int $max_total_weight_g
  * @property int|null $max_power_output
+ * @property FrameSupportType $support_type
  */
 #[Table(timestamps: false)]
-#[Fillable(['module_id', 'max_total_weight_g', 'max_power_output'])]
+#[Fillable(['module_id', 'max_total_weight_g', 'max_power_output', 'support_type'])]
 class Frame extends Model
 {
     /** @use HasFactory<FrameFactory> */
     use HasFactory;
+
+    /** @return array{support_type: class-string<FrameSupportType>} */
+    protected function casts(): array
+    {
+        return ['support_type' => FrameSupportType::class];
+    }
 
     /** @return HasMany<FrameSlot, $this> */
     public function slots(): HasMany

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { Link, usePage } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { home, login, register, logout } from "@/routes";
-import { frames } from "@/routes/catalog";
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { home, login, register, logout } from '@/routes';
+import { frames } from '@/routes/catalog';
+import { index as builds } from '@/routes/catalog/builds';
 import { index as chats } from '@/routes/chats';
-import { Button } from "@/shared/ui";
-import { index as schemes } from "@/routes/schemes";
-import { index as profile } from "@/actions/App/Http/Controllers/ProfileController";
+import { Button } from '@/shared/ui';
+import { index as schemes } from '@/routes/schemes';
+import { index as profile } from '@/actions/App/Http/Controllers/ProfileController';
 
 const page = usePage();
 const isOpen = ref(false);
@@ -21,36 +22,41 @@ function close(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
         close();
     }
 }
 
 watch(isOpen, (open) => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.body.style.overflow = open ? 'hidden' : '';
 });
 
 onMounted(() => {
-    window.addEventListener("keydown", onKeydown);
+    window.addEventListener('keydown', onKeydown);
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener("keydown", onKeydown);
-    document.body.style.overflow = "";
+    window.removeEventListener('keydown', onKeydown);
+    document.body.style.overflow = '';
 });
 </script>
 
 <template>
     <header>
         <div class="header_div">
-            <Link :href="home.url()" class="logo text-p"><img src="/logo.svg"></Link>
+            <Link :href="home.url()" class="logo text-p"
+                ><img src="/logo.svg"
+            /></Link>
 
             <nav class="header__auth" aria-label="Авторизация">
                 <Button :href="home.url()" variant="ghost" low-padding>
                     Главная
                 </Button>
                 <Button :href="frames.url()" variant="ghost" low-padding>
-                    Каркасы
+                    Экзоскелеты
+                </Button>
+                <Button :href="builds.url()" variant="ghost" low-padding>
+                    Готовые сборки
                 </Button>
                 <Button
                     v-if="!isGuest"

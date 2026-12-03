@@ -7,7 +7,6 @@ namespace App\MoonShine\Resources\Module\Pages;
 use App\MoonShine\Resources\Module\ModuleFields;
 use App\MoonShine\Resources\Module\ModuleResource;
 use App\MoonShine\Resources\ModuleCharacteristic\ModuleCharacteristicResource;
-use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Contracts\UI\FormBuilderContract;
@@ -30,9 +29,9 @@ class ModuleFormPage extends FormPage
     {
         return [
             Box::make(ModuleFields::only([
-                'id',
                 'name',
                 'description',
+                'image_path',
                 'price',
                 'weight_g',
                 'module_type_id',
@@ -54,9 +53,11 @@ class ModuleFormPage extends FormPage
         return parent::formButtons();
     }
 
-    protected function rules(DataWrapperContract $item): array
+    protected function getFormAction(): string
     {
-        return ['weight_g' => ['required', 'integer', 'min:1']];
+        return $this->isItemExists()
+            ? route('moonshine.inventory.modules.update', $this->getItem())
+            : route('moonshine.inventory.modules.store');
     }
 
     /**

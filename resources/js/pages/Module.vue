@@ -1,31 +1,33 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import Arrow from '@/assets/svg/Arrow.vue';
-import ProductPlaceholder from '@/assets/svg/ProductPlaceholder.vue';
-import { login } from '@/routes';
-import { frames } from '@/routes/catalog';
+import { Head, Link, useForm } from "@inertiajs/vue3";
+import { computed } from "vue";
+import Arrow from "@/assets/svg/Arrow.vue";
+import { frames } from "@/routes/catalog";
+import { show as showModule } from "@/routes/modules";
 import {
     index as schemes,
     install,
+    prepare,
     show as showScheme,
     store as createScheme,
-} from '@/routes/schemes';
-import { destroy, store } from '@/routes/wishlist';
-import { Button } from '@/shared/ui';
-import FrameMounts from '@/widgets/catalog/FrameMounts.vue';
-import ProductSpecifications from '@/widgets/catalog/ProductSpecifications.vue';
+} from "@/routes/schemes";
+import { Button } from "@/shared/ui";
+import CompatibleModules from "@/widgets/catalog/CompatibleModules.vue";
+import FrameMounts from "@/widgets/catalog/FrameMounts.vue";
+import ModuleImage from "@/widgets/catalog/ModuleImage.vue";
+import ProductSpecifications from "@/widgets/catalog/ProductSpecifications.vue";
 import {
     filterQuery,
     formatPrice,
     type CatalogFilterState,
+    type CatalogProduct,
     type FrameDetails,
+    type PreviewFilters,
     type ProductDetails,
-} from '@/widgets/catalog/modules';
+} from "@/widgets/catalog/modules";
 
 const props = defineProps<{
     product: ProductDetails;
-    isSaved?: boolean;
     assemblyContext: {
         scheme_id: number;
         scheme_name: string;
@@ -36,11 +38,13 @@ const props = defineProps<{
         reason: string | null;
         filters: CatalogFilterState;
     } | null;
+    previewContext: { module_id: number; name: string; slot_id: number } | null;
     frame: FrameDetails | null;
+    compatibleModules: { data: CatalogProduct[] } | null;
+    previewFilters: PreviewFilters | null;
 }>();
 
 const installation = useForm({ frame_slot_id: 0, module_id: props.product.id });
-const wishlist = useForm({});
 const constructorQuery = computed(() =>
     filterQuery({
         ...props.assemblyContext?.filters,
@@ -52,18 +56,22 @@ const backUrl = computed(() =>
         ? showScheme.url(props.assemblyContext.scheme_id, {
               query: constructorQuery.value,
           })
-        : frames.url(),
+        : props.previewContext
+          ? `${showModule.url(props.previewContext.module_id, {
+                query: { active_slot: props.previewContext.slot_id },
+            })}#frame-title`
+          : frames.url(),
+);
+const backLabel = computed(() =>
+    props.assemblyContext
+        ? "Вернуться к сборке"
+        : props.previewContext
+          ? "Вернуться к экзоскелету"
+          : "Каталог экзоскелетов",
 );
 const installationError = computed(
     () => installation.errors.module_id || installation.errors.frame_slot_id,
 );
-
-function changeSaved(): void {
-    wishlist.submit(
-        props.isSaved ? destroy(props.product.id) : store(props.product.id),
-        { preserveScroll: true },
-    );
-}
 
 function addToAssembly(): void {
     const context = props.assemblyContext;
@@ -95,7 +103,7 @@ function addToAssembly(): void {
                 {{
                     assemblyContext
                         ? `Сборка: ${assemblyContext.scheme_name}`
-                        : 'Каталог каркасов'
+                        : (previewContext?.name ?? backLabel)
                 }}
             </Link>
             <span aria-hidden="true">/</span>
@@ -106,31 +114,23 @@ function addToAssembly(): void {
             class="product-hero island island-gradient-light border border-(--color-disabled)"
             aria-labelledby="product-title"
         >
-            <div
-                class="relative grid min-h-96 place-items-center self-stretch overflow-hidden rounded-[1.8rem] bg-(--color-image-placeholder) min-[900px]:min-h-[42rem] sm:min-h-[32rem]"
+            <ModuleImage
+                :src="product.image_url"
+                :alt="product.name"
+                loading="eager"
+                class="min-h-96 self-stretch rounded-[1.8rem] min-[900px]:min-h-[42rem] sm:min-h-[32rem]"
             >
-                <img
-                    v-if="product.image_url"
-                    :src="product.image_url"
-                    :alt="product.name"
-                    class="absolute inset-0 h-full w-full object-cover"
-                />
-                <div
-                    v-else
-                    class="grid justify-items-center gap-5 text-(--color-stroke-soft)"
-                    aria-hidden="true"
-                >
-                    <ProductPlaceholder class="size-40" />
-                    <span class="text-small font-semibold tracking-wider"
-                        >EXO / MODULE</span
-                    >
-                </div>
                 <span
                     class="text-small absolute right-6 bottom-6 rounded-full bg-(--color-base)/80 px-4 py-2 font-semibold text-(--color-accent)"
                 >
-                    {{ product.module_type.name }}
+                    {{
+                        frame
+                            ? (product.support_type_label ??
+                              "Тип поддержки не указан")
+                            : product.module_type.name
+                    }}
                 </span>
-            </div>
+            </ModuleImage>
 
             <div class="grid min-w-0 gap-5">
                 <div class="grid gap-3">
@@ -160,7 +160,7 @@ function addToAssembly(): void {
                         <div>
                             <dt>Зона</dt>
                             <dd>
-                                {{ product.body_zone?.name ?? 'Универсальная' }}
+                                {{ product.body_zone?.name ?? "Универсальная" }}
                             </dd>
                         </div>
                         <div>
@@ -168,9 +168,15 @@ function addToAssembly(): void {
                             <dd>
                                 {{
                                     product.attachment_interface?.name ??
-                                    'Не указан'
+                                    "Не указан"
                                 }}
                             </dd>
+                        </div>
+                    </template>
+                    <template v-if="frame">
+                        <div>
+                            <dt>Максимальный вес конструкции</dt>
+                            <dd>{{ frame.weightLimit }} г</dd>
                         </div>
                     </template>
                 </dl>
@@ -196,12 +202,11 @@ function addToAssembly(): void {
                     <p class="text-h3 mr-auto font-semibold max-sm:w-full">
                         {{ formatPrice(product.price) }} ₽
                     </p>
-                    <Button v-if="!$page.props.auth.user" :href="login.url()">
-                        {{
-                            frame
-                                ? 'Войти, чтобы создать сборку'
-                                : 'Войти, чтобы сохранить'
-                        }}
+                    <Button
+                        v-if="frame && !$page.props.auth.user"
+                        :href="prepare.url(frame.id)"
+                    >
+                        Войти, чтобы создать сборку
                         <Arrow aria-hidden="true" />
                     </Button>
                     <Button
@@ -213,8 +218,8 @@ function addToAssembly(): void {
                     >
                         {{
                             installation.processing
-                                ? 'Добавляем…'
-                                : 'Добавить в сборку'
+                                ? "Добавляем…"
+                                : "Добавить в сборку"
                         }}
                         <Arrow aria-hidden="true" />
                     </Button>
@@ -224,21 +229,8 @@ function addToAssembly(): void {
                         as="button"
                         class="btn btn-primary"
                     >
-                        Выбрать этот каркас <Arrow aria-hidden="true" />
+                        Выбрать экзоскелет <Arrow aria-hidden="true" />
                     </Link>
-                    <Button
-                        v-else
-                        variant="secondary"
-                        :disabled="wishlist.processing"
-                        :aria-pressed="isSaved"
-                        @click="changeSaved"
-                    >
-                        {{
-                            isSaved
-                                ? 'Удалить из списка для сборки'
-                                : 'Использовать для сборок'
-                        }}
-                    </Button>
                 </div>
 
                 <p
@@ -264,8 +256,23 @@ function addToAssembly(): void {
                 </p>
             </div>
         </section>
-
-        <FrameMounts v-if="frame" :frame="frame" />
+        <section class="flex-col gap-4 rounded-[1.8rem] border border-(--color-disabled) bg-(--color-surface)">
+            <FrameMounts
+                v-if="frame && previewFilters"
+                :frame="frame"
+                :module-id="product.id"
+                :filters="previewFilters"
+            />
+            <CompatibleModules
+                v-if="
+                    frame?.activeSlot != null && compatibleModules && previewFilters
+                "
+                :items="compatibleModules.data"
+                :slot-id="frame.activeSlot"
+                :module-id="product.id"
+                :filters="previewFilters"
+            />
+        </section>
         <ProductSpecifications
             v-if="product.characteristics.length"
             :items="product.characteristics"
@@ -277,14 +284,14 @@ function addToAssembly(): void {
             <p class="text-p mr-auto">
                 {{
                     assemblyContext
-                        ? 'Проверьте совместимость и добавьте только нужные компоненты.'
-                        : 'Выберите каркас или вернитесь к своим сохранённым сборкам.'
+                        ? "Проверьте совместимость и добавьте только нужные компоненты."
+                        : frame
+                          ? "Выберите экзоскелет, чтобы собрать свою конфигурацию."
+                          : "Посмотрите характеристики модуля перед выбором."
                 }}
             </p>
             <Button :href="backUrl" variant="ghost" low-padding>
-                {{
-                    assemblyContext ? 'Вернуться к сборке' : 'Каталог каркасов'
-                }}
+                {{ backLabel }}
                 <Arrow aria-hidden="true" />
             </Button>
             <Button

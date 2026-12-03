@@ -29,9 +29,11 @@ class FrameIndexPage extends IndexPage
     protected function fields(): iterable
     {
         return FrameFields::only([
-            'id',
-
-            'module_id',
+            'name',
+            'image_path',
+            'support_type',
+            'price',
+            'weight_g',
             'max_total_weight_g',
             'max_power_output',
         ]);
@@ -50,7 +52,9 @@ class FrameIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        $type = FrameFields::make()['support_type'];
+
+        return [$type->required(false)];
     }
 
     /**

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { vMaska } from 'maska/vue';
+import { computed } from "vue";
+import { vMaska } from "maska/vue";
 
-const model = defineModel<string>({ default: '' });
+const model = defineModel<string>({ default: "" });
 
 const props = withDefaults(
     defineProps<{
@@ -11,7 +11,7 @@ const props = withDefaults(
         /** Уникальный id поля (нужен для label и ошибок). */
         id: string;
         type?: string;
-        inputmode?: 'decimal' | 'numeric';
+        inputmode?: "decimal" | "numeric";
         maxlength?: number;
         /** маска на текст */
         mask?: string;
@@ -23,7 +23,7 @@ const props = withDefaults(
         autofocus?: boolean;
     }>(),
     {
-        type: 'text',
+        type: "text",
         required: false,
         autofocus: false,
     },
@@ -75,7 +75,7 @@ const errorId = computed(() => `${props.id}-error`);
 
 .form-field__label {
     font-weight: 600;
-    color: var(--color-second);
+    color: var(--color-primary);
 }
 
 .form-field__required {

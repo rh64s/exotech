@@ -3,6 +3,7 @@ import { Head, InfiniteScroll, Link } from '@inertiajs/vue3';
 import { frames } from '@/routes/catalog';
 import { index as schemes } from '@/routes/schemes';
 import HeaderTitle from '@/widgets/HeaderTitle.vue';
+import type { FrameSupportOption } from '@/widgets/catalog/modules';
 import {
     CatalogFilters,
     FrameCard,
@@ -15,6 +16,7 @@ import {
 defineProps<{
     items: { data: CatalogFrame[] };
     types: FilterOption[];
+    support_types: FrameSupportOption[];
     characteristic_options: CharacteristicFilterOption[];
     price_bounds: { min: number | null; max: number | null };
     filters: CatalogFilterState;
@@ -23,10 +25,10 @@ defineProps<{
 
 <template>
     <div class="frames-page">
-        <Head title="Каталог каркасов" />
+        <Head title="Каталог экзоскелетов" />
         <HeaderTitle
-            title="Каталог каркасов"
-            description="Выберите каркас, чтобы начать новую сборку экзоскелета."
+            title="Каталог экзоскелетов"
+            description="Выберите экзоскелет и посмотрите, какие модули к нему подходят."
         />
         <p v-if="$page.props.errors.scheme_limit" role="alert">
             {{ $page.props.errors.scheme_limit }}
@@ -38,10 +40,11 @@ defineProps<{
                 class="frames-page__filters"
                 :action="frames.url()"
                 :types="types"
+                :support-types="support_types"
                 :characteristics="characteristic_options"
                 :price-bounds="price_bounds"
                 :filters="filters"
-                search-label="Поиск по названию каркаса"
+                search-label="Поиск по названию экзоскелета"
                 frame-limits
             />
             <div class="frames-page__list">
@@ -56,8 +59,8 @@ defineProps<{
                     <p v-else>
                         {{
                             price_bounds.min === null
-                                ? 'В каталоге пока нет каркасов.'
-                                : 'По заданным фильтрам каркасов не найдено.'
+                                ? 'В каталоге пока нет экзоскелетов.'
+                                : 'По заданным фильтрам экзоскелетов не найдено.'
                         }}
                     </p>
                 </InfiniteScroll>

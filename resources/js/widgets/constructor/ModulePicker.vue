@@ -3,6 +3,7 @@ import { InfiniteScroll, useForm } from '@inertiajs/vue3';
 import { show } from '@/routes/modules';
 import { install } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
+import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 import {
     formatPrice,
     type FilterQuery,
@@ -25,7 +26,7 @@ function addModule(moduleId: number) {
     form.module_id = moduleId;
     form.submit(install(props.schemeId, { query: props.query }), {
         errorBag: 'installation',
-        only: ['slots', 'totalWeight', 'flash'],
+        only: ['slots', 'totalWeight', 'totalPrice', 'flash'],
         preserveScroll: true,
     });
 }
@@ -61,9 +62,14 @@ function detailsUrl(moduleId: number) {
             <li
                 v-for="item in items"
                 :key="item.id"
-                class="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-(--color-surface) p-4"
+                class="grid grid-cols-1 items-start gap-4 rounded-2xl bg-(--color-surface) p-4 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[10rem_minmax(0,1fr)_auto]"
             >
-                <div class="grid min-w-0 gap-2">
+                <ModuleImage
+                    :src="item.image_url"
+                    :alt="item.name"
+                    class="h-32 w-full sm:h-24"
+                />
+                <div class="grid min-w-0 gap-2 wrap-anywhere">
                     <strong class="text-p">{{ item.name }}</strong>
                     <p class="text-small text-(--color-second)">
                         {{ item.module_type.name }} · {{ item.weight_g }} г ·
@@ -99,7 +105,9 @@ function detailsUrl(moduleId: number) {
                         {{ form.errors.module_id }}
                     </p>
                 </div>
-                <div class="flex flex-wrap gap-3">
+                <div
+                    class="flex flex-wrap gap-3 sm:col-start-2 lg:col-start-auto"
+                >
                     <Button
                         :href="detailsUrl(item.id)"
                         variant="secondary"

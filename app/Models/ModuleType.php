@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -22,6 +21,8 @@ class ModuleType extends Model
 {
     /** @use HasFactory<ModuleTypeFactory> */
     use HasFactory;
+
+    public const string FRAME_NAME = 'Экзоскелет';
 
     /**
      * Get the modules that belong to the type.

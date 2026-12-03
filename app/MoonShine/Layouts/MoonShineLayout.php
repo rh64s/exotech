@@ -13,7 +13,6 @@ use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
 use App\MoonShine\Resources\Message\MessageResource;
 use App\MoonShine\Resources\Module\ModuleResource;
-use App\MoonShine\Resources\ModuleCharacteristic\ModuleCharacteristicResource;
 use App\MoonShine\Resources\ModuleType\ModuleTypeResource;
 use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\Role\RoleResource;
@@ -48,15 +47,17 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(UserResource::class),
                 MenuItem::make(RoleResource::class, 'Роли'),
             ]),
+            MenuGroup::make('Дополнительное', [
+                /* MenuItem::make(ModuleCharacteristicResource::class, 'Характеристики модулей'), */
+                MenuItem::make(CharacteristicResource::class, 'Характеристики'),
+                MenuItem::make(AttachmentInterfaceResource::class, 'Интерфейсы крепления'),
+                MenuItem::make(BodyZoneResource::class, 'Зоны тела'),
+                MenuItem::make(ModuleTypeResource::class),
+            ]),
             MenuItem::make(Dashboard::class),
-            MenuItem::make(ModuleTypeResource::class),
             MenuItem::make(ModuleResource::class),
             MenuItem::make(FrameResource::class),
-            MenuItem::make(AttachmentInterfaceResource::class, 'Интерфейсы крепления'),
-            MenuItem::make(BodyZoneResource::class, 'Зоны тела'),
             MenuItem::make(SchemeResource::class),
-            MenuItem::make(CharacteristicResource::class, 'Характеристики'),
-            MenuItem::make(ModuleCharacteristicResource::class, 'Характеристики модулей'),
             MenuItem::make(ChatResource::class, 'Чаты'),
             MenuItem::make(MessageResource::class, 'Сообщения'),
             MenuItem::make(OrderResource::class, 'Заказы'),

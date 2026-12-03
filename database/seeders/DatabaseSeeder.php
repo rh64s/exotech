@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\MoreRealistic\AdminNotificationSeeder;
 use Database\Seeders\MoreRealistic\AttachmentInterfaceSeeder;
 use Database\Seeders\MoreRealistic\BodyZoneSeeder;
 use Database\Seeders\MoreRealistic\CharacteristicSeeder;
@@ -40,6 +41,7 @@ class DatabaseSeeder extends Seeder
             SchemeSeeder::class,
             SchemeModuleSeeder::class,
             OrderSeeder::class,
+            AdminNotificationSeeder::class,
         ]);
     }
 }

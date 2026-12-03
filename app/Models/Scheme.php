@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\SchemeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +29,15 @@ class Scheme extends Model
 {
     /** @use HasFactory<SchemeFactory> */
     use HasFactory;
+
+    /** @param Builder<Scheme> $query */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('schemes.official', true)
+            ->where('schemes.completed', true)
+            ->whereNull('schemes.user_id');
+    }
 
     /** @return BelongsTo<Frame, $this> */
     public function frame(): BelongsTo

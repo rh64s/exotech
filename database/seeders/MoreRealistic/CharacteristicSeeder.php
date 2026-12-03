@@ -23,6 +23,11 @@ class CharacteristicSeeder extends Seeder
                 ['Номинальная мощность', 'Вт', CharacteristicsType::Integer],
                 ['Частота измерений', 'Гц', CharacteristicsType::Integer],
                 ['Усилие компенсации', 'Н', CharacteristicsType::Integer],
+                ['Ёмкость', 'А·ч', CharacteristicsType::Float],
+                ['Световой поток', 'лм', CharacteristicsType::Integer],
+                ['Объём', 'л', CharacteristicsType::Float],
+                ['Угол регулировки', '°', CharacteristicsType::Integer],
+                ['Быстросъёмный', null, CharacteristicsType::Boolean],
             ] as [$name, $unit, $type]
         ) {
             Characteristic::updateOrCreate(

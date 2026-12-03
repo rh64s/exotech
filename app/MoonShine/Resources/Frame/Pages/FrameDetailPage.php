@@ -25,8 +25,12 @@ class FrameDetailPage extends DetailPage
     {
         return FrameFields::only([
             'id',
-
-            'module_id',
+            'name',
+            'description',
+            'image_path',
+            'price',
+            'weight_g',
+            'support_type',
             'max_total_weight_g',
             'max_power_output',
         ]);

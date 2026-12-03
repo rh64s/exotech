@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('description')->nullable();
+            $table->string('image_path')->nullable();
             $table->decimal('price', 10, 2);
             $table->timestamps();
             $table->foreignId('module_type_id')->constrained('module_types');

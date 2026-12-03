@@ -16,11 +16,16 @@ use Inertia\Response;
 
 class SchemeController extends Controller
 {
-    public function index(Request $request, SchemeService $schemeService): Response
+    public function index(CatalogShowRequest $request, SchemeService $schemeService): Response
     {
         abort_unless($request->user() instanceof User, 403);
 
-        return Inertia::render('Schemes', $schemeService->schemesPageData($request->user()));
+        return Inertia::render('Schemes', $schemeService->schemesPageData($request->user(), $request->validated('sort') ?? 'newest'));
+    }
+
+    public function prepare(Frame $frame): RedirectResponse
+    {
+        return to_route('modules.show', $frame->module_id);
     }
 
     public function show(
@@ -63,11 +68,11 @@ class SchemeController extends Controller
         return to_route('schemes.show', ['scheme' => $scheme, ...$request->validated()]);
     }
 
-    public function destroy(Scheme $scheme, SchemeService $schemeService): RedirectResponse
+    public function destroy(CatalogShowRequest $request, Scheme $scheme, SchemeService $schemeService): RedirectResponse
     {
         Gate::authorize('update-scheme', $scheme);
         $schemeService->delete($scheme);
 
-        return to_route('schemes.index');
+        return to_route('schemes.index', $request->safe()->only('sort'));
     }
 }

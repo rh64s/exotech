@@ -19,6 +19,13 @@ class RoleSeeder extends Seeder
             'admin',
             'client',
             'expert',
+            'operator',
+            'dispatcher',
+            'engineer',
+            'technician',
+            'warehouse',
+            'auditor',
+            'observer',
         ];
 
         foreach ($roles as $role) {

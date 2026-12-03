@@ -15,13 +15,14 @@ use Inertia\Inertia;
 
 class SchemeService
 {
-    public function __construct(private ModuleFilterService $moduleFilters) {}
+    public function __construct(private ModuleFilterService $moduleFilterService) {}
 
     /** @return array<string, mixed> */
-    public function schemesPageData(User $user): array
+    public function schemesPageData(User $user, string $sort): array
     {
         return [
-            'schemes' => $this->getUserSchemes($user),
+            'schemes' => $this->getUserSchemes($user, $sort),
+            'sort' => $sort,
             'limit' => (int) config('app.schemes.max_per_user'),
         ];
     }
@@ -41,7 +42,7 @@ class SchemeService
         $slots = $scheme->frame->slots->sortBy('id')->values();
         $activeSlot = $slots->firstWhere('id', $validated['active_slot'] ?? null) ?? $slots->first();
         $filters = [
-            ...$this->moduleFilters->constructorFilters($validated),
+            ...$this->moduleFilterService->constructorFilters($validated),
             'active_slot' => $activeSlot?->id,
         ];
         $compatibleModules = $activeSlot?->compatibleModules();
@@ -49,18 +50,22 @@ class SchemeService
         return [
             'scheme' => $scheme->only('id', 'name'),
             'frameName' => $scheme->frame->module->name,
+            'frameSupportTypeLabel' => $scheme->frame->support_type->toString(),
+            'frameImageUrl' => $scheme->frame->module->imageUrl(),
             'framePrice' => $scheme->frame->module->price,
+            'totalPrice' => round((float) $scheme->frame->module->price
+                + $scheme->installations->sum(fn (SchemeModule $part): float => (float) $part->module->price), 2),
             'totalWeight' => $scheme->totalWeightGrams(),
             'weightLimit' => $scheme->frame->max_total_weight_g,
             'filters' => $filters,
             'facets' => fn () => [
-                'types' => $compatibleModules ? $this->moduleFilters->types($compatibleModules) : [],
-                'characteristics' => $compatibleModules ? $this->moduleFilters->characteristicOptions($compatibleModules) : [],
+                'types' => $compatibleModules ? $this->moduleFilterService->types($compatibleModules) : [],
+                'characteristics' => $compatibleModules ? $this->moduleFilterService->characteristicOptions($compatibleModules) : [],
             ],
             'slots' => fn () => $this->getConstructorSlots($scheme, $slots),
             'items' => $compatibleModules ? Inertia::scroll(
                 fn () => ModuleResource::collection(
-                    $this->moduleFilters->applyConstructorFilters(clone $compatibleModules, $filters)
+                    $this->moduleFilterService->applyConstructorFilters(clone $compatibleModules, $filters)
                         ->with(['moduleType:id,name', 'characteristics'])
                         ->simplePaginate(12, ['modules.*'], 'module_page')
                         ->appends($filters),
@@ -70,19 +75,26 @@ class SchemeService
     }
 
     /**
-     * @return list<array{id: int, name: string, frame_name: string, frame_price: string, installations_count: int}>
+     * @return list<array{id: int, name: string, frame_name: string, frame_image_url: ?string, frame_price: string, installations_count: int}>
      */
-    private function getUserSchemes(User $user): array
+    private function getUserSchemes(User $user, string $sort): array
     {
-        return array_values($user->schemes()
-            ->with('frame.module:id,name,price')
+        $query = $user->schemes();
+        match ($sort) {
+            'name' => $query->orderBy('name')->orderBy('id'),
+            'oldest' => $query->oldest()->orderBy('id'),
+            default => $query->latest()->latest('id'),
+        };
+
+        return array_values($query
+            ->with('frame.module:id,name,image_path,price')
             ->withCount('installations')
-            ->latest('id')
             ->get()
             ->map(fn (Scheme $scheme): array => [
                 'id' => $scheme->id,
                 'name' => $scheme->name,
                 'frame_name' => $scheme->frame->module->name,
+                'frame_image_url' => $scheme->frame->module->imageUrl(),
                 'frame_price' => $scheme->frame->module->price,
                 'installations_count' => $scheme->installations_count,
             ])
@@ -93,21 +105,44 @@ class SchemeService
     public function create(User $user, Frame $frame): Scheme
     {
         return DB::transaction(function () use ($user, $frame): Scheme {
-            $limit = (int) config('app.schemes.max_per_user');
-            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
-
-            if ($lockedUser->schemes()->count() >= $limit) {
-                throw ValidationException::withMessages([
-                    'scheme_limit' => "Не удалось создать сборку. Ваш лимит: {$limit}",
-                ]);
-            }
-
-            return $lockedUser->schemes()->create([
+            return $this->lockUserWithCapacity($user)->schemes()->create([
                 'frame_id' => $frame->id,
                 'name' => $frame->module->name,
                 'description' => 'Пользовательская сборка',
             ]);
         });
+    }
+
+    public function copyTemplate(User $user, int $build): Scheme
+    {
+        return DB::transaction(function () use ($user, $build): Scheme {
+            $template = Scheme::query()->published()->lockForUpdate()->findOrFail($build);
+            $copy = $this->lockUserWithCapacity($user)->schemes()->create([
+                'frame_id' => $template->frame_id,
+                'name' => $template->name,
+                'description' => $template->description,
+            ]);
+            $copy->installations()->createMany($template->installations()
+                ->get(['frame_slot_id', 'module_id'])
+                ->map(fn (SchemeModule $part): array => $part->only('frame_slot_id', 'module_id'))
+                ->all());
+
+            return $copy;
+        });
+    }
+
+    private function lockUserWithCapacity(User $user): User
+    {
+        $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+        $limit = (int) config('app.schemes.max_per_user');
+
+        if ($lockedUser->schemes()->count() >= $limit) {
+            throw ValidationException::withMessages([
+                'scheme_limit' => "Не удалось создать сборку. Ваш лимит: {$limit}",
+            ]);
+        }
+
+        return $lockedUser;
     }
 
     /**
@@ -128,6 +163,7 @@ class SchemeService
                     ->map(fn (SchemeModule $installation): array => [
                         'id' => $installation->id,
                         'name' => $installation->module->name,
+                        'image_url' => $installation->module->imageUrl(),
                     ])
                     ->all(),
             ])

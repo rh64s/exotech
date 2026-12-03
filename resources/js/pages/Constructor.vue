@@ -4,6 +4,7 @@ import { computed, watch } from 'vue';
 import { frames } from '@/routes/catalog';
 import { index, show } from '@/routes/schemes';
 import { Button } from '@/shared/ui';
+import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 import {
     CatalogFilters,
     filterQuery,
@@ -21,7 +22,10 @@ import SlotCard, {
 const props = defineProps<{
     scheme: { id: number; name: string };
     frameName: string;
+    frameSupportTypeLabel: string | null;
+    frameImageUrl: string | null;
     framePrice: string | number;
+    totalPrice: number;
     totalWeight: number;
     weightLimit: number;
     filters: ConstructorFilters;
@@ -65,7 +69,7 @@ function slotRoute(slotId: number) {
 </script>
 
 <template>
-    <div class="grid w-full gap-10 pb-16">
+    <div class="grid w-full min-w-0 grid-cols-1 gap-10 pb-16">
         <Head :title="scheme.name" />
         <nav
             class="text-small flex gap-3 text-(--color-second)"
@@ -77,21 +81,30 @@ function slotRoute(slotId: number) {
         </nav>
 
         <header class="island island-gradient-light island-banner">
-            <div class="grid gap-3">
+            <div class="grid min-w-0 flex-1 gap-3 max-sm:basis-full">
                 <p class="text-small font-semibold text-(--color-accent)">
                     Шаг 2 · Комплектующие
                 </p>
-                <h1 class="text-h2">{{ frameName }}</h1>
+                <h1 class="text-h2 wrap-anywhere">{{ frameName }}</h1>
+                <p class="text-small font-semibold">
+                    {{ frameSupportTypeLabel ?? 'Тип поддержки не указан' }}
+                </p>
                 <p class="text-p text-(--color-second)">
-                    Добавляйте совместимые модули к каркасу. Сборка сохраняется
-                    автоматически.
+                    Добавляйте совместимые модули к экзоскелету. Сборка
+                    сохраняется автоматически.
                 </p>
             </div>
+            <ModuleImage
+                :src="frameImageUrl"
+                :alt="`Каркас: ${frameName}`"
+                class="h-52 w-full shrink-0 sm:w-68"
+            />
         </header>
 
         <BuildSummary
             :frame-name="frameName"
             :frame-price="framePrice"
+            :total-price="totalPrice"
             :installed-count="installedCount"
             :total-weight="totalWeight"
             :weight-limit="weightLimit"
@@ -118,9 +131,9 @@ function slotRoute(slotId: number) {
         <section class="grid gap-6" aria-labelledby="slots-title">
             <h2 id="slots-title" class="text-h3">Совместимые крепления</h2>
             <p v-if="!slots.length">
-                У этого каркаса пока нет креплений для модулей.
+                У этого экзоскелета пока нет креплений для модулей.
                 <Link :href="frames()" class="underline"
-                    >Выбрать другой каркас</Link
+                    >Выбрать другой экзоскелет</Link
                 >
             </p>
             <SlotCard
@@ -166,7 +179,7 @@ function slotRoute(slotId: number) {
                 </p>
             </div>
             <Button :href="index.url()" variant="secondary"
-                >Сохранить и выйти</Button
+                >К моим сборкам</Button
             >
         </section>
     </div>

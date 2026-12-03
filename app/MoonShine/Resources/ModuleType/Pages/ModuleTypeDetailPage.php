@@ -27,6 +27,7 @@ class ModuleTypeDetailPage extends DetailPage
             'id',
             'name',
             'description',
+            'modules'
         ]);
     }
 

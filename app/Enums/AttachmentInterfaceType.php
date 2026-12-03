@@ -17,4 +17,13 @@ enum AttachmentInterfaceType: string
     {
         return array_map(fn (self $case): string => $case->value, self::cases());
     }
+
+    public function toString(): ?string
+    {
+        return match ($this) {
+            self::Mechanical => 'Механический',
+            self::Electrical => 'Электрический',
+            self::Other => 'Другое'
+        };
+    }
 }

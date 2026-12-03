@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -55,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @return array<string, string>
      */
     public const PASSWORD_REGEX_VALIDATION = 'regex:/^[0-9a-zA-Z%:\.,\(\)\[\]\{\};\*\!\/<>\_\-\–@#\$\?\&\^]+$/';
+
     protected function casts(): array
     {
         return [
@@ -111,21 +111,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
-    }
-
-    /**
-     * Get user wishlist
-     *
-     * @return BelongsToMany<Module, $this>
-     */
-    public function wishlist(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Module::class,
-            'wishlist',
-            'user_id',
-            'module_id',
-        )->withTimestamps();
     }
 
     public function hasRole(string $role): bool
