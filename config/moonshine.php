@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EnsureAccountIsNotBlocked;
 use App\Models\User;
 use App\MoonShine\Authentication\AdminMiddleware;
 use App\MoonShine\Layouts\MoonShineLayout;
@@ -36,11 +37,11 @@ return [
     ],
 
     // Default flags
-    'use_migrations' => true,
+    'use_migrations' => false,
     'use_notifications' => true,
     'use_database_notifications' => true,
     'use_routes' => true,
-    'use_profile' => true,
+    'use_profile' => false,
 
     // Routing
     'domain' => env('MOONSHINE_DOMAIN'),
@@ -58,6 +59,7 @@ return [
         EncryptCookies::class,
         AddQueuedCookiesToResponse::class,
         StartSession::class,
+        EnsureAccountIsNotBlocked::class,
         AuthenticateSession::class,
         ShareErrorsFromSession::class,
         VerifyCsrfToken::class,
