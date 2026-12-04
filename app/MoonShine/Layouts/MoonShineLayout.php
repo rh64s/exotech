@@ -73,7 +73,7 @@ final class MoonShineLayout extends AppLayout
             MenuItem::make(Dashboard::class),
             MenuItem::make(ModuleResource::class),
             MenuItem::make(FrameResource::class),
-            MenuItem::make(static fn (): string => route('staff.schemes.index'), 'Схемы'),
+            MenuItem::make(static fn (): string => route('staff.schemes.index'), 'Готовые сборки'),
             ...$isAdmin
                 ? [
                     MenuItem::make(ChatResource::class, 'Чаты'),

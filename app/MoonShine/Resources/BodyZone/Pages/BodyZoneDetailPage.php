@@ -26,7 +26,6 @@ class BodyZoneDetailPage extends DetailPage
         return BodyZoneFields::only([
             'id',
             'name',
-            'parent_id',
         ]);
     }
 

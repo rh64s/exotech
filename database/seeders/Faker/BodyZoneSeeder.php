@@ -16,8 +16,8 @@ class BodyZoneSeeder extends Seeder
     public function run(): void
     {
         BodyZone::create(['name' => 'Каркас']); // id 1
-        BodyZone::create(['name' => 'Ноги', 'parent_id' => 1]); // id 2
-        BodyZone::create(['name' => 'Рука', 'parent_id' => 1]); // id 3
-        BodyZone::create(['name' => 'Шея', 'parent_id' => 1]); // id 4
+        BodyZone::create(['name' => 'Ноги']); // id 2
+        BodyZone::create(['name' => 'Рука']); // id 3
+        BodyZone::create(['name' => 'Шея']); // id 4
     }
 }

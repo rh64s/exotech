@@ -30,7 +30,6 @@ class BodyZoneFormPage extends FormPage
             Box::make(BodyZoneFields::only([
                 'id',
                 'name',
-                'parent_id',
             ])),
         ];
     }

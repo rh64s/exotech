@@ -19,17 +19,6 @@ class BodyZoneFactory extends Factory
     {
         return [
             'name' => fake()->unique()->words(2, true),
-            'parent_id' => null,
         ];
-    }
-
-    /**
-     * Indicate that the body zone belongs to the given parent.
-     */
-    public function childOf(BodyZone $parent): static
-    {
-        return $this->state(fn (array $attributes): array => [
-            'parent_id' => $parent->id,
-        ]);
     }
 }

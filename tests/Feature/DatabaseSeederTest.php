@@ -4,7 +4,6 @@ use App\Enums\CharacteristicsType;
 use App\Enums\FrameSupportType;
 use App\Enums\OrderStatus;
 use App\Http\Resources\ModuleResource;
-use App\Models\BodyZone;
 use App\Models\Characteristic;
 use App\Models\Module;
 use App\Models\Order;
@@ -12,7 +11,12 @@ use App\Models\Scheme;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Faker\ModuleCharacteristicSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+
+test('body zones have no parent column', function () {
+    expect(Schema::hasColumn('body_zones', 'parent_id'))->toBeFalse();
+});
 
 test('database seeder fills the database consistently', function () {
     $this->seed(DatabaseSeeder::class);
@@ -31,7 +35,6 @@ test('database seeder fills the database consistently', function () {
     expect(Module::has('frame')->whereRelation('moduleType', 'name', 'Экзоскелет')->count())->toBeGreaterThanOrEqual(10)
         ->and(Scheme::published()->count())->toBeGreaterThanOrEqual(10)
         ->and(Module::whereDoesntHave('frame')->whereNull('attachment_interface_id')->count())->toBe(0)
-        ->and(BodyZone::query()->whereNotNull('parent_id')->count())->toBeGreaterThan(0)
         ->and(
             Characteristic::query()->get()
                 ->every(fn (Characteristic $characteristic): bool => $characteristic->data_type instanceof CharacteristicsType)

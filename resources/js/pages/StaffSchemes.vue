@@ -46,7 +46,7 @@ function filterSchemes() {
 
 <template>
     <div class="grid w-full gap-10 pb-16">
-        <Head title="Схемы" />
+        <Head title="Готовые сборки экзоскелетов" />
         <header class="island island-gradient-light island-banner">
             <div class="grid gap-3">
                 <p class="text-small font-semibold text-(--color-accent)">
