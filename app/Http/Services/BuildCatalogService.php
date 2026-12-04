@@ -70,6 +70,7 @@ class BuildCatalogService
 
     /**
      * тут просто последние 3
+     *
      * @return list<array<string, mixed>> */
     public function featured(): array
     {
@@ -84,6 +85,7 @@ class BuildCatalogService
 
         return [
             ...$this->cardData($scheme),
+            'frame_module_id' => $scheme->frame->module_id,
             'installations' => $scheme->installations->map(fn (SchemeModule $part): array => [
                 'id' => $part->id,
                 'module_id' => $part->module_id,

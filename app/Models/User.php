@@ -47,19 +47,13 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable, SoftDeletes;
 
     public const SUPPORT_ROLES = ['expert', 'admin'];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    public const PASSWORD_REGEX_VALIDATION = 'regex:/^[0-9a-zA-Z%:\.,\(\)\[\]\{\};\*\!\/<>\_\-\–@#\$\?\&\^]+$/';
-
+    
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'blocked' => 'boolean',
         ];
     }
 

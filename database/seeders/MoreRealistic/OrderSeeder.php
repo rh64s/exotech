@@ -37,7 +37,10 @@ class OrderSeeder extends Seeder
                 continue;
             }
 
-            $orders->place($client, $scheme, 1, $orders->quote($scheme)['token'])->update(['status' => $status]);
+            $orders->place($client, $scheme, [[
+                'height_cm' => fake()->numberBetween(150, 195),
+                'weight_kg' => fake()->numberBetween(50, 100),
+            ]], $orders->quote($scheme)['token'])->update(['status' => $status]);
         }
     }
 }

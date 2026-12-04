@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
-import { computed } from "vue";
-import Arrow from "@/assets/svg/Arrow.vue";
-import { frames } from "@/routes/catalog";
-import { show as showModule } from "@/routes/modules";
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import Arrow from '@/assets/svg/Arrow.vue';
+import { frames } from '@/routes/catalog';
+import { show as showModule } from '@/routes/modules';
 import {
     index as schemes,
     install,
     prepare,
     show as showScheme,
     store as createScheme,
-} from "@/routes/schemes";
-import { Button } from "@/shared/ui";
-import CompatibleModules from "@/widgets/catalog/CompatibleModules.vue";
-import FrameMounts from "@/widgets/catalog/FrameMounts.vue";
-import ModuleImage from "@/widgets/catalog/ModuleImage.vue";
-import ProductSpecifications from "@/widgets/catalog/ProductSpecifications.vue";
+} from '@/routes/schemes';
+import { Button } from '@/shared/ui';
+import CompatibleModules from '@/widgets/catalog/CompatibleModules.vue';
+import FrameMounts from '@/widgets/catalog/FrameMounts.vue';
+import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
+import ProductSpecifications from '@/widgets/catalog/ProductSpecifications.vue';
 import {
     filterQuery,
     formatPrice,
@@ -24,7 +24,7 @@ import {
     type FrameDetails,
     type PreviewFilters,
     type ProductDetails,
-} from "@/widgets/catalog/modules";
+} from '@/widgets/catalog/modules';
 
 const props = defineProps<{
     product: ProductDetails;
@@ -64,10 +64,10 @@ const backUrl = computed(() =>
 );
 const backLabel = computed(() =>
     props.assemblyContext
-        ? "Вернуться к сборке"
+        ? 'Вернуться к сборке'
         : props.previewContext
-          ? "Вернуться к экзоскелету"
-          : "Каталог экзоскелетов",
+          ? 'Вернуться к экзоскелету'
+          : 'Каталог экзоскелетов',
 );
 const installationError = computed(
     () => installation.errors.module_id || installation.errors.frame_slot_id,
@@ -126,7 +126,7 @@ function addToAssembly(): void {
                     {{
                         frame
                             ? (product.support_type_label ??
-                              "Тип поддержки не указан")
+                              'Тип поддержки не указан')
                             : product.module_type.name
                     }}
                 </span>
@@ -160,7 +160,7 @@ function addToAssembly(): void {
                         <div>
                             <dt>Зона</dt>
                             <dd>
-                                {{ product.body_zone?.name ?? "Универсальная" }}
+                                {{ product.body_zone?.name ?? 'Универсальная' }}
                             </dd>
                         </div>
                         <div>
@@ -168,7 +168,7 @@ function addToAssembly(): void {
                             <dd>
                                 {{
                                     product.attachment_interface?.name ??
-                                    "Не указан"
+                                    'Не указан'
                                 }}
                             </dd>
                         </div>
@@ -198,7 +198,7 @@ function addToAssembly(): void {
                     </p>
                 </section>
 
-                <div class="flex flex-wrap items-center gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
                     <p class="text-h3 mr-auto font-semibold max-sm:w-full">
                         {{ formatPrice(product.price) }} ₽
                     </p>
@@ -218,8 +218,8 @@ function addToAssembly(): void {
                     >
                         {{
                             installation.processing
-                                ? "Добавляем…"
-                                : "Добавить в сборку"
+                                ? 'Добавляем…'
+                                : 'Добавить в сборку'
                         }}
                         <Arrow aria-hidden="true" />
                     </Button>
@@ -256,7 +256,9 @@ function addToAssembly(): void {
                 </p>
             </div>
         </section>
-        <section class="flex-col gap-4 rounded-[1.8rem] border border-(--color-disabled) bg-(--color-surface)">
+        <section
+            class="flex-col gap-4 rounded-[1.8rem] border border-(--color-disabled) bg-(--color-surface)"
+        >
             <FrameMounts
                 v-if="frame && previewFilters"
                 :frame="frame"
@@ -265,7 +267,9 @@ function addToAssembly(): void {
             />
             <CompatibleModules
                 v-if="
-                    frame?.activeSlot != null && compatibleModules && previewFilters
+                    frame?.activeSlot != null &&
+                    compatibleModules &&
+                    previewFilters
                 "
                 :items="compatibleModules.data"
                 :slot-id="frame.activeSlot"
@@ -284,10 +288,10 @@ function addToAssembly(): void {
             <p class="text-p mr-auto">
                 {{
                     assemblyContext
-                        ? "Проверьте совместимость и добавьте только нужные компоненты."
+                        ? 'Проверьте совместимость и добавьте только нужные компоненты.'
                         : frame
-                          ? "Выберите экзоскелет, чтобы собрать свою конфигурацию."
-                          : "Посмотрите характеристики модуля перед выбором."
+                          ? 'Выберите экзоскелет, чтобы собрать свою конфигурацию.'
+                          : 'Посмотрите характеристики модуля перед выбором.'
                 }}
             </p>
             <Button :href="backUrl" variant="ghost" low-padding>

@@ -14,15 +14,16 @@
 }
 
 @layer base {
-    * {
+    html {
         font-size: 10px;
+    }
+    * {
         line-height: 1;
     }
 }
 
 :root {
     --content-width: 1440px;
-
     --color-base: #ffffff; /** page background */
     --color-mid: #e3eff3; /** gradinents/panels, second buttons */
     --color-accent: #2c5364; /** brands/accents (button accent color in innactive state) */

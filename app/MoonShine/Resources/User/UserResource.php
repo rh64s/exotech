@@ -18,6 +18,8 @@ class UserResource extends ModelResource
 {
     protected string $model = User::class;
 
+    protected bool $withPolicy = true;
+
     protected string $title = 'Пользователи';
 
     /**

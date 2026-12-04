@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Models\User;
+use App\Composables\PasswordValidation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
+    use PasswordValidation;
+    
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -25,12 +26,12 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'surname' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Я]*$/u'],
-            'name' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Я]*$/u'],
-            'patronymic' => ['nullable', 'string', 'max:255', 'regex:/^[а-яА-Я]*$/u'],
+            'surname' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Яa-zA-ZёЁ]*$/u'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Яa-zA-ZёЁ]*$/u'],
+            'patronymic' => ['nullable', 'string', 'max:255', 'regex:/^[а-яА-ЯёЁ]*$/u'],
             'phone' => ['required', 'string', 'digits:11', 'unique:users,phone'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'confirmed', 'min:8', User::PASSWORD_REGEX_VALIDATION],
+            'password' => $this->getPasswordCreateValidation(),
         ];
     }
 
@@ -44,9 +45,9 @@ class RegisterRequest extends FormRequest
         $requiredPrefix = 'Укажите ';
 
         return [
-            'surname.regex' => "Неправильный формат фамилии.",
-            'name.regex' => "Неправильный формат имени.",
-            'patronymic.regex' => "Неправильный формат отчества.",
+            'surname.regex' => 'Неправильный формат фамилии.',
+            'name.regex' => 'Неправильный формат имени.',
+            'patronymic.regex' => 'Неправильный формат отчества.',
             'phone.required' => $requiredPrefix.'телефон.',
             'email.required' => $requiredPrefix.'почту.',
             'name.required' => $requiredPrefix.'имя.',

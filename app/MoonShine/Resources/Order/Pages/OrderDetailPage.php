@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Order\Pages;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\MoonShine\Resources\Order\OrderFields;
 use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\Scheme\SchemeResource;
@@ -13,7 +15,11 @@ use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Pages\Crud\DetailPage;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
+use MoonShine\UI\Components\FormBuilder;
+use MoonShine\UI\Components\Layout\Box;
+use MoonShine\UI\Components\Layout\Flex;
 use MoonShine\UI\Components\Table\TableBuilder;
+use MoonShine\UI\Fields\Number;
 use Throwable;
 
 /**
@@ -42,7 +48,7 @@ class OrderDetailPage extends DetailPage
     {
         $buttons = parent::buttons();
         $order = $this->getItem();
-        if ($order instanceof Order && $order->scheme_id !== null) {
+        if ($order instanceof Order && $order->scheme_id !== null && auth()->user()?->hasRole('admin')) {
             $buttons->add(ActionButton::make('Исходная сборка', app(SchemeResource::class)->getDetailPageUrl($order->scheme_id)));
         }
 
@@ -77,8 +83,27 @@ class OrderDetailPage extends DetailPage
      */
     protected function mainLayer(): array
     {
+        $components = parent::mainLayer();
+        $order = $this->getItem();
+        if (! $order instanceof Order) {
+            return $components;
+        }
+
+        $order->loadMissing('items');
+        if ($order->items->isEmpty()) {
+            return $components;
+        }
+
+        $fields = [Number::make('Экзоскелет №', 'position')];
+        foreach (OrderItem::MEASUREMENT_FIELDS as $key => $field) {
+            $fields[] = Number::make("{$field['label']}, {$field['unit']}", $key);
+        }
+
         return [
-            ...parent::mainLayer(),
+            ...$components,
+            Box::make('Мерки пользователей', [
+                TableBuilder::make($fields, $order->items->toArray()),
+            ]),
         ];
     }
 
@@ -89,8 +114,24 @@ class OrderDetailPage extends DetailPage
      */
     protected function bottomLayer(): array
     {
-        return [
-            ...parent::bottomLayer(),
-        ];
+        $components = parent::bottomLayer();
+        $order = $this->getItem();
+        if (! $order instanceof Order || $order->status->nextStatuses() === []) {
+            return $components;
+        }
+
+        $forms = [];
+        foreach ($order->status->nextStatuses() as $status) {
+            $label = match ($status) {
+                OrderStatus::IN_PROGRESS => 'Принять',
+                OrderStatus::DENIED => 'Отклонить',
+                OrderStatus::COMPLETED => 'Отметить выполненной',
+                OrderStatus::ON_CONSIDER => $status->toString(),
+            };
+            $forms[] = FormBuilder::make(route('moonshine.orders.status', [$order, $status->value]))
+                ->submit($label, ['class' => $status === OrderStatus::DENIED ? 'btn-error' : 'btn-primary']);
+        }
+
+        return [...$components, Flex::make($forms)];
     }
 }

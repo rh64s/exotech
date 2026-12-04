@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
-import { useTemplateRef } from "vue";
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { useTemplateRef } from 'vue';
 
-import { update as updateProfile } from "@/actions/App/Http/Controllers/ProfileController";
-import { updateAvatar } from "@/actions/App/Http/Controllers/ProfileController";
-import { edit as editPassword } from "@/actions/App/Http/Controllers/ProfilePasswordController";
-import { Button, FormField } from "@/shared/ui";
-import HeaderTitle from "@/widgets/HeaderTitle.vue";
+import { update as updateProfile } from '@/actions/App/Http/Controllers/ProfileController';
+import { updateAvatar } from '@/actions/App/Http/Controllers/ProfileController';
+import { edit as editPassword } from '@/actions/App/Http/Controllers/ProfilePasswordController';
+import { Button, FormField } from '@/shared/ui';
+import HeaderTitle from '@/widgets/HeaderTitle.vue';
 
 type Profile = {
     name: string;
@@ -22,20 +22,22 @@ const props = defineProps<{ user: Profile }>();
 const profileForm = useForm({
     surname: props.user.surname,
     name: props.user.name,
-    patronymic: props.user.patronymic ?? "",
-    phone: props.user.phone ?? "",
+    patronymic: props.user.patronymic ?? '',
+    phone: props.user.phone ?? '',
     email: props.user.email,
 });
 
 const avatarForm = useForm<{ avatar: File | null }>({ avatar: null });
-const avatarInput = useTemplateRef<HTMLInputElement>("avatarInput");
+const avatarInput = useTemplateRef<HTMLInputElement>('avatarInput');
 
 function saveProfile(): void {
-    profileForm.transform((data) => ({
-        ...data,
-        phone: data.phone.replace(/\D/g, ""),
-        patronymic: data.patronymic || null,
-    })).put(updateProfile.url());
+    profileForm
+        .transform((data) => ({
+            ...data,
+            phone: data.phone.replace(/\D/g, ''),
+            patronymic: data.patronymic || null,
+        }))
+        .put(updateProfile.url());
 }
 
 function saveAvatar(): void {
@@ -45,7 +47,7 @@ function saveAvatar(): void {
             avatarForm.reset();
 
             if (avatarInput.value) {
-                avatarInput.value.value = "";
+                avatarInput.value.value = '';
             }
         },
     });
@@ -72,7 +74,10 @@ function saveAvatar(): void {
                 <div v-else class="avatar-preview avatar-placeholder">
                     {{ user.name.slice(0, 1) }}
                 </div>
-                <form class="profile-form avatar-form" @submit.prevent="saveAvatar">
+                <form
+                    class="profile-form avatar-form"
+                    @submit.prevent="saveAvatar"
+                >
                     <p id="avatar-hint" class="text-small avatar-hint">
                         Изображение PNG или JPEG, до 2 МБ, не более 500 × 500 px
                     </p>
@@ -81,7 +86,11 @@ function saveAvatar(): void {
                         type="file"
                         accept="image/png,image/jpeg"
                         hidden
-                        @change="avatarForm.avatar = ($event.target as HTMLInputElement).files?.[0] ?? null"
+                        @change="
+                            avatarForm.avatar =
+                                ($event.target as HTMLInputElement)
+                                    .files?.[0] ?? null
+                        "
                     />
                     <Button
                         type="button"
@@ -91,14 +100,24 @@ function saveAvatar(): void {
                     >
                         Выбрать аватар
                     </Button>
-                    <p v-if="avatarForm.avatar" class="text-small wrap-anywhere">
+                    <p
+                        v-if="avatarForm.avatar"
+                        class="text-small wrap-anywhere"
+                    >
                         {{ avatarForm.avatar.name }}
                     </p>
                     <p v-if="avatarForm.errors.avatar" class="field-error">
                         {{ avatarForm.errors.avatar }}
                     </p>
-                    <Button type="submit" :disabled="avatarForm.processing || !avatarForm.avatar">
-                        {{ avatarForm.processing ? "Загружаем…" : "Сохранить аватар" }}
+                    <Button
+                        type="submit"
+                        :disabled="avatarForm.processing || !avatarForm.avatar"
+                    >
+                        {{
+                            avatarForm.processing
+                                ? 'Загружаем…'
+                                : 'Сохранить аватар'
+                        }}
                     </Button>
                 </form>
             </div>
@@ -110,9 +129,9 @@ function saveAvatar(): void {
                     <h2>Личные данные</h2>
                     <p>Эти данные видны в вашем профиле.</p>
                 </div>
-                <Link :href="editPassword.url()" class="profile-link">
+                <Button :href="editPassword.url()">
                     Изменить пароль
-                </Link>
+                </Button>
             </div>
 
             <form class="profile-form" @submit.prevent="saveProfile">
@@ -161,7 +180,11 @@ function saveAvatar(): void {
                     required
                 />
                 <Button type="submit" :disabled="profileForm.processing">
-                    {{ profileForm.processing ? "Сохраняем…" : "Сохранить данные" }}
+                    {{
+                        profileForm.processing
+                            ? 'Сохраняем…'
+                            : 'Сохранить данные'
+                    }}
                 </Button>
             </form>
         </section>

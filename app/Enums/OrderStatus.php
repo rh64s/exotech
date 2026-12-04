@@ -15,6 +15,16 @@ enum OrderStatus: string
         return [self::ON_CONSIDER, self::IN_PROGRESS];
     }
 
+    /** @return list<self> */
+    public function nextStatuses(): array
+    {
+        return match ($this) {
+            self::ON_CONSIDER => [self::IN_PROGRESS, self::DENIED],
+            self::IN_PROGRESS => [self::COMPLETED],
+            default => [],
+        };
+    }
+
     public function toString(): string
     {
         return match ($this) {

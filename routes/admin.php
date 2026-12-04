@@ -2,6 +2,7 @@
 
 use App\MoonShine\Authentication\AdminMiddleware;
 use App\MoonShine\Controllers\InventoryController;
+use App\MoonShine\Controllers\OrderStatusController;
 use App\MoonShine\Controllers\SchemeInstallationController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,9 @@ Route::prefix(config('moonshine.prefix'))
     ->middleware(AdminMiddleware::class)
     ->name('moonshine.')
     ->group(function (): void {
+        Route::post('/orders/{order}/status/{status}', OrderStatusController::class)
+            ->whereNumber('order')->name('orders.status');
+
         Route::post('/schemes/{scheme}/installations', SchemeInstallationController::class)
             ->whereNumber('scheme')->name('schemes.installations.store');
 

@@ -55,8 +55,7 @@ final class UserFields extends FieldSet
             'email_verified_at' => Date::make(self::LABELS['email_verified_at'], 'email_verified_at'),
             'created_at' => Date::make(self::LABELS['created_at'], 'created_at'),
             'updated_at' => Date::make(self::LABELS['updated_at'], 'updated_at'),
-            'blocked' => Switcher::make(self::LABELS['blocked'], 'blocked'
-            )->required(),
+            'blocked' => Switcher::make(self::LABELS['blocked'], 'blocked'),
         ];
     }
 

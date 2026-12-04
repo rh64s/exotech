@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Link, usePage } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { home, login, register, logout } from "@/routes";
-import { frames } from "@/routes/catalog";
-import { index as builds } from "@/routes/catalog/builds";
-import { index as chats } from "@/routes/chats";
-import { index as orders } from "@/routes/orders";
-import { index as staffPanel } from "@/routes/moonshine";
-import { Button } from "@/shared/ui";
-import { index as schemes } from "@/routes/schemes";
-import { index as profile } from "@/actions/App/Http/Controllers/ProfileController";
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { home, login, register, logout } from '@/routes';
+import { frames } from '@/routes/catalog';
+import { index as builds } from '@/routes/catalog/builds';
+import { index as chats } from '@/routes/chats';
+import { index as orders } from '@/routes/orders';
+import { index as staffPanel } from '@/routes/moonshine';
+import { Button } from '@/shared/ui';
+import { index as schemes } from '@/routes/schemes';
+import { index as profile } from '@/actions/App/Http/Controllers/ProfileController';
 
 const page = usePage();
 const isOpen = ref(false);
@@ -24,52 +24,91 @@ function close(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
         close();
     }
 }
 
 watch(isOpen, (open) => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.body.style.overflow = open ? 'hidden' : '';
 });
 
 onMounted(() => {
-    window.addEventListener("keydown", onKeydown);
+    window.addEventListener('keydown', onKeydown);
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener("keydown", onKeydown);
-    document.body.style.overflow = "";
+    window.removeEventListener('keydown', onKeydown);
+    document.body.style.overflow = '';
 });
 
 watch(
     () => page.url,
     () => close(),
-)
+);
 </script>
 
 <template>
     <header>
         <div class="header_div">
-            <Link :href="home.url()" class="logo text-p"><img src="/logo.svg" /></Link>
+            <Link :href="home.url()" class="logo text-p"
+                ><img src="/logo.svg"
+            /></Link>
 
             <nav class="header__auth" aria-label="Авторизация">
-                <Button :href="frames.url()" variant="ghost" low-padding> Каталог экзоскелетов </Button>
-                <Button :href="builds.url()" variant="ghost" low-padding> Готовые сборки экзоскелетов </Button>
-                <Button v-if="!isGuest" :href="schemes.url()" variant="ghost" low-padding> Мои сборки </Button>
+                <Button :href="frames.url()" variant="ghost" low-padding>
+                    Каталог экзоскелетов
+                </Button>
+                <Button :href="builds.url()" variant="ghost" low-padding>
+                    Готовые сборки экзоскелетов
+                </Button>
+                <Button
+                    v-if="!isGuest"
+                    :href="schemes.url()"
+                    variant="ghost"
+                    low-padding
+                >
+                    Мои сборки
+                </Button>
                 <template v-if="isGuest">
-                    <Button :href="register.url()" variant="ghost" low-padding> Регистрация </Button>
-                    <Button :href="login.url()" variant="ghost" low-padding> Войти </Button>
+                    <Button :href="register.url()" variant="ghost" low-padding>
+                        Регистрация
+                    </Button>
+                    <Button :href="login.url()" variant="ghost" low-padding>
+                        Войти
+                    </Button>
                 </template>
                 <div class="header__burger">
-                    <input v-model="isOpen" type="checkbox" id="menu-toggle" class="menu-toggle" />
-                    <label for="menu-toggle" class="burger-toggle" aria-label="Открыть меню">
+                    <input
+                        v-model="isOpen"
+                        type="checkbox"
+                        id="menu-toggle"
+                        class="menu-toggle"
+                    />
+                    <label
+                        for="menu-toggle"
+                        class="burger-toggle"
+                        aria-label="Открыть меню"
+                    >
                         <span></span>
                     </label>
                     <div class="burger">
                         <ul class="burger__nav-list" @click="close">
-                            <Button :href="home.url()" variant="ghost" low-padding> Главная </Button>
-                            <Button v-if="page.props.auth.canOrder" :href="orders.url()" variant="ghost" low-padding> Мои заказы </Button>
+                            <Button
+                                :href="home.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Главная
+                            </Button>
+                            <Button
+                                v-if="page.props.auth.canOrder"
+                                :href="orders.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Мои заказы
+                            </Button>
                             <Button
                                 v-if="page.props.auth.canAccessStaffPanel"
                                 :href="staffPanel.url()"
@@ -79,9 +118,29 @@ watch(
                             >
                                 Админ-панель
                             </Button>
-                            <Button v-if="!isGuest" :href="chats.url()" variant="ghost" low-padding> Поддержка </Button>
-                            <Button v-if="!isGuest" :href="profile.url()" variant="ghost" low-padding> Профиль </Button
-                            ><Button v-if="!isGuest" :href="logout.url()" variant="ghost" low-padding> Выход </Button>
+                            <Button
+                                v-if="!isGuest"
+                                :href="chats.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Поддержка
+                            </Button>
+                            <Button
+                                v-if="!isGuest"
+                                :href="profile.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Профиль </Button
+                            ><Button
+                                v-if="!isGuest"
+                                :href="logout.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Выход
+                            </Button>
                         </ul>
                     </div>
                 </div>
@@ -219,7 +278,7 @@ header {
 .burger-toggle span,
 .burger-toggle span::before,
 .burger-toggle span::after {
-    content: "";
+    content: '';
     display: block;
     width: 24px;
     height: 2px;
@@ -256,7 +315,7 @@ header {
     display: flex;
     flex-direction: column;
     list-style: none;
-    gap:4px;
+    gap: 4px;
 }
 
 .menu-toggle:checked ~ .burger {

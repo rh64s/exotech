@@ -13,7 +13,6 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property bool $need_expert_help
  * @property string|null $name
  * @property bool $is_active
  * @property int|null $client_id
@@ -41,7 +40,6 @@ class Chat extends Model
     protected function casts(): array
     {
         return [
-            'need_expert_help' => 'boolean',
             'is_active' => 'boolean',
         ];
     }
@@ -66,5 +64,11 @@ class Chat extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to_user_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'client_id');
     }
 }

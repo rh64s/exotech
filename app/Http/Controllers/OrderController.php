@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Order\StoreOrderRequest;
 use App\Http\Services\OrderService;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Scheme;
 use App\Models\User;
+use App\Notifications\OrderPlaced;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -43,24 +46,22 @@ class OrderController extends Controller
             'unitPrice' => $quote['unitPrice'],
             'quote' => $quote['token'],
             'maxQuantity' => OrderService::MAX_QUANTITY,
+            'measurementFields' => OrderItem::MEASUREMENT_FIELDS,
         ]);
     }
 
-    public function store(Request $request, Scheme $scheme, OrderService $orders): RedirectResponse
+    public function store(StoreOrderRequest $request, Scheme $scheme, OrderService $orders): RedirectResponse
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
-        $orders->authorizeScheme($user, $scheme);
 
         try {
-            $validated = $request->validate([
-                'quantity' => ['required', 'integer', 'min:1', 'max:'.OrderService::MAX_QUANTITY],
-                'quote' => ['required', 'string', 'size:64'],
-            ], attributes: ['quantity' => 'количество сборок', 'quote' => 'данные заказа']);
-            $order = $orders->place($user, $scheme, (int) $validated['quantity'], $validated['quote']);
+            $order = $orders->place($user, $scheme, $request->validated('items'), $request->validated('quote'));
         } catch (ValidationException $exception) {
             throw $exception->redirectTo(route('orders.create', $scheme));
         }
+
+        $user->notify((new OrderPlaced($order->id, $order->quantity, $order->price))->afterCommit());
 
         return to_route('orders.show', $order)->with('success', 'Заказ отправлен на рассмотрение.');
     }
@@ -68,11 +69,15 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): Response
     {
         abort_unless($request->user()?->getAuthIdentifier() === $order->user_id, 404);
-        $order->load('scheme');
+        $order->load(['scheme', 'items']);
         $scheme = $order->scheme;
 
         return Inertia::render('orders/Show', [
             'order' => $this->orderData($order),
+            'items' => $order->items->map(fn (OrderItem $item): array => $item->only([
+                'position', ...array_keys(OrderItem::MEASUREMENT_FIELDS),
+            ])),
+            'measurementFields' => OrderItem::MEASUREMENT_FIELDS,
             'source' => match (true) {
                 $scheme === null => null,
                 $scheme->isPublished() => ['id' => $scheme->id, 'official' => true],

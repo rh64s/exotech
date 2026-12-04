@@ -18,6 +18,8 @@ class AttachmentInterfaceResource extends ModelResource
 {
     protected string $model = AttachmentInterface::class;
 
+    protected bool $withPolicy = true;
+
     protected string $title = 'Интерфейсы крепления';
 
     /**

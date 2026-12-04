@@ -1,8 +1,8 @@
-<script setup lang="ts">
-import { computed } from "vue";
-import { vMaska } from "maska/vue";
+<script setup lang="ts" generic="T extends string | number = string">
+import { computed } from 'vue';
+import { vMaska } from 'maska/vue';
 
-const model = defineModel<string>({ default: "" });
+const model = defineModel<T>();
 
 const props = withDefaults(
     defineProps<{
@@ -11,8 +11,11 @@ const props = withDefaults(
         /** Уникальный id поля (нужен для label и ошибок). */
         id: string;
         type?: string;
-        inputmode?: "decimal" | "numeric";
+        inputmode?: 'decimal' | 'numeric';
         maxlength?: number;
+        min?: number;
+        max?: number;
+        step?: number;
         /** маска на текст */
         mask?: string;
         /** Текст ошибки валидации. */
@@ -23,7 +26,7 @@ const props = withDefaults(
         autofocus?: boolean;
     }>(),
     {
-        type: "text",
+        type: 'text',
         required: false,
         autofocus: false,
     },
@@ -45,6 +48,9 @@ const errorId = computed(() => `${props.id}-error`);
             :type="type"
             :inputmode="inputmode"
             :maxlength="maxlength"
+            :min="min"
+            :max="max"
+            :step="step"
             :autocomplete="autocomplete"
             :placeholder="placeholder"
             :required="required"

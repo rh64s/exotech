@@ -32,7 +32,7 @@ final class ModuleTypeFields extends FieldSet
             'id' => ID::make(),
             'name' => Text::make(self::LABELS['name'], 'name')->required(),
             'description' => Textarea::make(self::LABELS['description'], 'description'),
-            'modules' => HasMany::make(self::LABELS['modules'], 'modules')
+            'modules' => HasMany::make(self::LABELS['modules'], 'modules'),
         ];
     }
 }

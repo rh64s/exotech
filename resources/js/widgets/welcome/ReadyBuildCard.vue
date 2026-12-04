@@ -19,7 +19,7 @@ defineProps<{
             v-if="imageUrl"
             :src="imageUrl"
             :alt="imageAlt"
-            class="h-52 w-full"
+            class="h-96 w-full"
         />
         <div class="build-card__body">
             <p class="build-card__label">{{ label }}</p>

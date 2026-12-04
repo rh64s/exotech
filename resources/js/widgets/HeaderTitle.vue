@@ -6,8 +6,7 @@ withDefaults(
     }>(),
     {
         title: 'Название страницы',
-        description:
-            'Ну и описание страницы.',
+        description: 'Ну и описание страницы.',
     },
 );
 </script>
@@ -19,7 +18,6 @@ withDefaults(
     </header>
 </template>
 <style scoped>
-
 .header-title {
     display: flex;
     flex-direction: column;
@@ -45,5 +43,4 @@ withDefaults(
         line-height: 1.15;
     }
 }
-
 </style>

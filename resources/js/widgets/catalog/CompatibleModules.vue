@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { InfiniteScroll, useForm } from "@inertiajs/vue3";
-import { watch } from "vue";
-import { show } from "@/routes/modules";
-import { Button, FormField } from "@/shared/ui";
-import SortField from "@/shared/ui/SortField.vue";
-import ModuleImage from "./ModuleImage.vue";
+import { InfiniteScroll, useForm } from '@inertiajs/vue3';
+import { watch } from 'vue';
+import { show } from '@/routes/modules';
+import { Button, FormField } from '@/shared/ui';
+import SortField from '@/shared/ui/SortField.vue';
+import ModuleImage from './ModuleImage.vue';
 import {
     filterQuery,
     formatPrice,
     productSortOptions,
     type CatalogProduct,
     type PreviewFilters,
-} from "./modules";
+} from './modules';
 
 const props = defineProps<{
     items: CatalogProduct[];
@@ -31,8 +31,8 @@ watch(
 
 function submit() {
     form.get(show.url(props.moduleId), {
-        only: ["previewFilters", "compatibleModules"],
-        reset: ["compatibleModules"],
+        only: ['previewFilters', 'compatibleModules'],
+        reset: ['compatibleModules'],
         preserveScroll: true,
         preserveState: true,
         replace: true,
@@ -113,8 +113,8 @@ function detailsUrl(moduleId: number): string {
             <p v-if="!items.length" class="text-small text-(--color-second)">
                 {{
                     filters.search
-                        ? "По запросу ничего не найдено."
-                        : "Для этого крепления пока нет совместимых модулей."
+                        ? 'По запросу ничего не найдено.'
+                        : 'Для этого крепления пока нет совместимых модулей.'
                 }}
             </p>
         </InfiniteScroll>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { show } from "@/routes/modules";
-import { filterQuery, type FrameDetails, type PreviewFilters } from "./modules";
+import { router } from '@inertiajs/vue3';
+import { show } from '@/routes/modules';
+import { filterQuery, type FrameDetails, type PreviewFilters } from './modules';
 
 const props = defineProps<{
     frame: FrameDetails;
@@ -19,8 +19,8 @@ function selectSlot(slotId: number): void {
             query: filterQuery({ ...props.filters, active_slot: slotId }),
         }),
         {
-            only: ["frame", "compatibleModules"],
-            reset: ["compatibleModules"],
+            only: ['frame', 'compatibleModules'],
+            reset: ['compatibleModules'],
             preserveScroll: true,
             preserveState: true,
         },
@@ -29,7 +29,7 @@ function selectSlot(slotId: number): void {
 </script>
 
 <template>
-    <div class="grid gap-5 gap-4 p-6 sm:p-9" aria-labelledby="frame-title">
+    <div class="grid gap-4 gap-5 p-6 sm:p-9" aria-labelledby="frame-title">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="grid gap-2">
                 <p class="text-small font-semibold text-(--color-accent)">
@@ -71,7 +71,7 @@ function selectSlot(slotId: number): void {
                     <span
                         class="text-p grid size-11 place-items-center rounded-full bg-(--color-chip) text-(--color-accent)"
                         aria-hidden="true"
-                        >{{ slot.id === frame.activeSlot ? "✓" : "+" }}</span
+                        >{{ slot.id === frame.activeSlot ? '✓' : '+' }}</span
                     >
                     <strong class="text-small wrap-anywhere">{{
                         slot.zone

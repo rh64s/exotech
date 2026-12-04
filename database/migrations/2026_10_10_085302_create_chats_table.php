@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('chats', function (Blueprint $table) {
             $table->id();
-            $table->boolean('need_expert_help')->default(false);
             $table->string('name')->nullable();
             $table->boolean('is_active')->default(true);
             $table->foreignId('client_id')->nullable()->constrained('users')->nullOnDelete();

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, Link } from "@inertiajs/vue3";
-import { frames } from "@/routes/catalog";
-import { index as builds, show as showBuild } from "@/routes/catalog/builds";
-import { index as chats } from "@/routes/chats";
-import Button from "@/shared/ui/Button.vue";
-import { ReadyBuildCard, SupportTypeCard } from "@/widgets/welcome";
-import Arrow from "@/assets/svg/Arrow.vue";
-import type { CatalogBuild } from "@/widgets/catalog/builds";
+import { Head, Link } from '@inertiajs/vue3';
+import { frames } from '@/routes/catalog';
+import { index as builds, show as showBuild } from '@/routes/catalog/builds';
+import { index as chats } from '@/routes/chats';
+import Button from '@/shared/ui/Button.vue';
+import { ReadyBuildCard, SupportTypeCard } from '@/widgets/welcome';
+import Arrow from '@/assets/svg/Arrow.vue';
+import type { CatalogBuild } from '@/widgets/catalog/builds';
 
 defineProps<{ featuredBuilds: CatalogBuild[] }>();
 type Task = {
@@ -27,49 +27,49 @@ type SupportType = {
 
 const tasks: Task[] = [
     {
-        index: "1",
-        title: "Под вашу задачу",
-        description: "Работа, движение, исследования",
+        index: '1',
+        title: 'Под вашу задачу',
+        description: 'Работа, движение, исследования',
     },
     {
-        index: "2",
-        title: "Экзоскелет",
-        description: "Выбирайте аксессуары для свободных креплений",
+        index: '2',
+        title: 'Экзоскелет',
+        description: 'Выбирайте аксессуары для свободных креплений',
     },
     {
-        index: "3",
-        title: "От идеи к прототипу",
-        description: "Сохраняйте сборки и возвращайтесь к ним позже",
+        index: '3',
+        title: 'От идеи к прототипу',
+        description: 'Сохраняйте сборки и возвращайтесь к ним позже',
     },
 ];
 
 const supportTypes: SupportType[] = [
     {
-        index: "1",
-        label: "Passive",
-        title: "Пассивный",
-        subtitle: "Механическая поддержка",
+        index: '1',
+        label: 'Passive',
+        title: 'Пассивный',
+        subtitle: 'Механическая поддержка',
         description:
-            "Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.",
-        note: "Без электропривода",
+            'Пружины и упругие элементы помогают перераспределять нагрузку. Такая система не требует питания для привода.',
+        note: 'Без электропривода',
     },
     {
-        index: "2",
-        label: "Active",
-        title: "Активный",
-        subtitle: "Управляемое усилие",
+        index: '2',
+        label: 'Active',
+        title: 'Активный',
+        subtitle: 'Управляемое усилие',
         description:
-            "Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.",
-        note: "Двигатели + датчики",
+            'Двигатели создают дополнительное усилие, а датчики помогают системе реагировать на движение пользователя.',
+        note: 'Двигатели + датчики',
     },
     {
-        index: "3",
-        label: "Hybrid",
-        title: "Гибридный",
-        subtitle: "Сочетание подходов",
+        index: '3',
+        label: 'Hybrid',
+        title: 'Гибридный',
+        subtitle: 'Сочетание подходов',
         description:
-            "Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.",
-        note: "Механика + электропривод",
+            'Объединяет пассивные элементы и активные модули для разных зон и сценариев использования.',
+        note: 'Механика + электропривод',
     },
 ];
 </script>
@@ -135,8 +135,9 @@ const supportTypes: SupportType[] = [
                     </h2>
                     <p class="text-p configurator__text">
                         Выберите экзоскелет и навесное оборудование.<br />
-                        Конфигуратор поможет проверить совместимость<br />
-                        и сохранить сборку как прототип.
+                        Конфигуратор поможет проверить совместимость,<br />
+                        сохранит сборку как прототип и вы сможете<br />
+                        оформить заявку.
                     </p>
                     <Button :href="frames.url()">Начать сборку</Button>
                 </div>

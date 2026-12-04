@@ -11,6 +11,7 @@ import { formatPrice } from '@/widgets/catalog/modules';
 
 const props = defineProps<{
     build: CatalogBuild & {
+        frame_module_id: number;
         installations: {
             id: number;
             module_id: number;
@@ -61,7 +62,12 @@ function copyBuild() {
                 />
                 <p class="text-p wrap-anywhere">
                     Основа:
-                    <strong class="text-p">{{ build.frame_name }}</strong> ·
+                    <Link
+                        :href="showModule(build.frame_module_id)"
+                        class="font-semibold text-(--color-accent) underline"
+                        >{{ build.frame_name }}</Link
+                    >
+                    ·
                     {{ build.support_type_label ?? 'Тип поддержки не указан' }}
                 </p>
             </div>
@@ -118,8 +124,7 @@ function copyBuild() {
             <div class="grid gap-2">
                 <h2 class="text-h3">Настройте сборку под себя</h2>
                 <p class="text-small">
-                    В конструкторе откроется ваша копия. Исходная конфигурация
-                    не изменится.
+                    В конструкторе будет копия данной сборки.
                 </p>
                 <p
                     v-if="$page.props.errors.scheme_limit"
@@ -133,10 +138,14 @@ function copyBuild() {
             <Button
                 v-if="$page.props.auth.user"
                 :disabled="form.processing"
+                :variant="'secondary'"
                 @click="copyBuild"
                 >Взять за основу</Button
             >
-            <Button v-else :href="prepareCopy.url(build.id)"
+            <Button
+                v-else
+                :variant="'secondary'"
+                :href="prepareCopy.url(build.id)"
                 >Войти, чтобы взять за основу</Button
             >
         </section>

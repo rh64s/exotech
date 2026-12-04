@@ -4,8 +4,12 @@ import { computed } from 'vue';
 import { show as showBuild } from '@/routes/catalog/builds';
 import { store } from '@/routes/orders';
 import { show as showScheme } from '@/routes/schemes';
-import { Button } from '@/shared/ui';
+import { Button, FormField } from '@/shared/ui';
 import { formatPrice } from '@/widgets/catalog/modules';
+import {
+    measurementLabel,
+    type MeasurementFields,
+} from '@/widgets/orders/measurements';
 import OrderConfiguration, {
     type OrderConfiguration as Configuration,
 } from '@/widgets/orders/OrderConfiguration.vue';
@@ -17,9 +21,23 @@ const props = defineProps<{
     unitPrice: number;
     quote: string;
     maxQuantity: number;
+    measurementFields: MeasurementFields;
 }>();
 
-const form = useForm({ quantity: 1, quote: props.quote });
+const form = useForm({
+    quantity: 1 as number | '',
+    quote: props.quote,
+    items: Array.from(
+        { length: props.maxQuantity },
+        (): Record<string, number | ''> =>
+            Object.fromEntries(
+                Object.keys(props.measurementFields).map((field) => [
+                    field,
+                    '',
+                ]),
+            ),
+    ),
+});
 const quantity = computed(() => Number(form.quantity));
 const validQuantity = computed(
     () =>
@@ -27,10 +45,20 @@ const validQuantity = computed(
         quantity.value >= 1 &&
         quantity.value <= props.maxQuantity,
 );
+const visibleItems = computed(() =>
+    validQuantity.value ? form.items.slice(0, quantity.value) : [],
+);
 
 function submit() {
-    form.quote = props.quote;
-    form.submit(store(props.scheme.id));
+    if (!validQuantity.value) {
+        return;
+    }
+
+    form.transform((data) => ({
+        ...data,
+        quote: props.quote,
+        items: data.items.slice(0, quantity.value),
+    })).submit(store(props.scheme.id), { preserveScroll: true });
 }
 </script>
 
@@ -39,7 +67,7 @@ function submit() {
         <Head title="Оформление заказа" />
         <Link
             :href="official ? showBuild(scheme.id) : showScheme(scheme.id)"
-            class="justify-self-start underline"
+            class="text-p justify-self-start underline"
         >
             К исходной сборке
         </Link>
@@ -53,37 +81,21 @@ function submit() {
             @submit.prevent="submit"
         >
             <p>
-                Цена за одну сборку:
+                Цена за один экзоскелет:
                 <strong>{{ formatPrice(unitPrice / 100) }} ₽</strong>
             </p>
-            <div class="grid justify-items-start gap-2">
-                <label for="order-quantity" class="font-semibold"
-                    >Количество сборок</label
-                >
-                <input
+            <div class="max-w-64">
+                <FormField
                     id="order-quantity"
-                    v-model.number="form.quantity"
+                    v-model="form.quantity"
+                    label="Количество экзоскелетов"
                     type="number"
-                    min="1"
+                    :min="1"
                     :max="maxQuantity"
-                    step="1"
+                    :step="1"
                     required
-                    :aria-invalid="!!form.errors.quantity"
-                    :aria-describedby="
-                        form.errors.quantity
-                            ? 'order-quantity-error'
-                            : undefined
-                    "
-                    class="w-32 rounded-xl border border-(--color-mid) bg-(--color-base) p-3"
+                    :error="form.errors.quantity"
                 />
-                <p
-                    v-if="form.errors.quantity"
-                    id="order-quantity-error"
-                    role="alert"
-                    class="text-(--color-error)"
-                >
-                    {{ form.errors.quantity }}
-                </p>
             </div>
             <p v-if="validQuantity" aria-live="polite">
                 Итого:
@@ -91,12 +103,63 @@ function submit() {
                     >{{ formatPrice((unitPrice * quantity) / 100) }} ₽</strong
                 >
             </p>
+            <section
+                v-if="visibleItems.length"
+                class="flex flex-col gap-7"
+                aria-labelledby="order-measurements"
+            >
+                <br><hr><br>
+                <h2 id="order-measurements" class="text-h3">
+                    Мерки пользователей
+                </h2>
+                <p class="text-small text-(--color-second)">
+                    Для каждого экзоскелета укажите рост его будущего
+                    пользователя. Остальные мерки необязательны.
+                </p>
+                <fieldset
+                    v-for="(item, index) in visibleItems"
+                    :key="index"
+                    class="grid min-w-0 gap-4 rounded-xl border border-(--color-mid) p-4 sm:grid-cols-2"
+                >
+                    <legend class="px-2 font-semibold text-p">
+                        Экзоскелет № {{ index + 1 }}
+                    </legend>
+                    <p
+                        v-if="form.errors[`items.${index}`]"
+                        role="alert"
+                        class="text-(--color-error) sm:col-span-2"
+                    >
+                        {{ form.errors[`items.${index}`] }}
+                    </p>
+                    <FormField
+                        v-for="(field, key) in measurementFields"
+                        :id="`order-item-${index + 1}-${key}`"
+                        :key="key"
+                        v-model="item[key]"
+                        :label="measurementLabel(field)"
+                        type="number"
+                        :min="field.min"
+                        :max="field.max"
+                        :step="1"
+                        :required="field.required"
+                        :error="form.errors[`items.${index}.${key}`]"
+                    />
+                </fieldset>
+            </section>
             <p
-                v-if="form.errors.quote || $page.props.errors.scheme"
+                v-if="
+                    form.errors.items ||
+                    form.errors.quote ||
+                    $page.props.errors.scheme
+                "
                 role="alert"
                 class="text-(--color-error)"
             >
-                {{ form.errors.quote || $page.props.errors.scheme }}
+                {{
+                    form.errors.items ||
+                    form.errors.quote ||
+                    $page.props.errors.scheme
+                }}
             </p>
             <Button
                 type="submit"

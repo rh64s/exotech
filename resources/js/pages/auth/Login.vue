@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
-import { store } from "@/actions/App/Http/Controllers/Auth/LoginController";
-import { register } from "@/routes/index";
-import { Button, FormField } from "@/shared/ui";
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { store } from '@/actions/App/Http/Controllers/Auth/LoginController';
+import { register } from '@/routes/index';
+import { request as requestPasswordReset } from '@/routes/password';
+import { Button, FormField } from '@/shared/ui';
 
 const form = useForm({
-    login: "",
-    password: "",
+    login: '',
+    password: '',
     remember: false,
 });
 
 function submit(): void {
     form.post(store.url(), {
-        onFinish: () => form.reset("password"),
+        onFinish: () => form.reset('password'),
     });
 }
 </script>
@@ -24,6 +25,9 @@ function submit(): void {
         <div class="auth__card">
             <h1 class="text-h3">Вход</h1>
             <p class="auth__subtitle">Войдите по почте.</p>
+            <p v-if="$page.props.flash?.success" role="status">
+                {{ $page.props.flash.success }}
+            </p>
 
             <form class="auth__form" @submit.prevent="submit">
                 <FormField
@@ -51,8 +55,12 @@ function submit(): void {
                     <p>Запомнить меня</p>
                 </label>
 
+                <Link :href="requestPasswordReset.url()" class="auth__link">
+                    Забыли пароль?
+                </Link>
+
                 <Button type="submit" :disabled="form.processing">
-                    {{ form.processing ? "Входим…" : "Войти" }}
+                    {{ form.processing ? 'Входим…' : 'Войти' }}
                 </Button>
             </form>
 

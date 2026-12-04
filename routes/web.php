@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ChatController;
@@ -41,7 +42,7 @@ Route::middleware('auth')->controller(SchemeController::class)->group(function (
     Route::get('/frames/{frame}/schemes', 'prepare')->name('schemes.prepare');
     Route::post('/frames/{frame}/schemes', 'store')->name('schemes.store');
     Route::get('/schemes/{scheme}', 'show')->name('schemes.show');
-    Route::post('/schemes/{scheme}/completion', 'complete')->middleware('can:place-orders')->name('schemes.complete');
+    Route::post('/schemes/{scheme}/completion', 'complete')->name('schemes.complete');
     Route::delete('/schemes/{scheme}/completion', 'reopen')->name('schemes.reopen');
     Route::delete('/schemes/{scheme}', 'destroy')->name('schemes.destroy');
     Route::post('/schemes/{scheme}/installations', 'addModule')->name('schemes.install');
@@ -75,6 +76,13 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::controller(PasswordResetController::class)->name('password.')->group(function () {
+        Route::get('/forgot-password', 'create')->name('request');
+        Route::post('/forgot-password', 'sendLink')->middleware('throttle:6,1')->name('email');
+        Route::get('/reset-password/{token}', 'edit')->name('reset');
+        Route::post('/reset-password', 'update')->middleware('throttle:6,1')->name('update');
+    });
 });
 
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');

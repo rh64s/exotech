@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { index as catalog } from '@/routes/catalog/builds';
+import { frames } from '@/routes/catalog';
 import { index, show } from '@/routes/orders';
 import { formatPrice } from '@/widgets/catalog/modules';
 
@@ -32,7 +33,7 @@ defineProps<{
             >
                 <Link
                     :href="show(order.id)"
-                    class="justify-self-start font-semibold underline"
+                    class="justify-self-start font-semibold underline text-p"
                 >
                     Заказ №{{ order.id
                     }}<template v-if="order.scheme_name">
@@ -48,7 +49,11 @@ defineProps<{
         <p v-else>
             На этой странице нет заказов.
             <Link :href="catalog()" class="underline"
-                >Посмотреть готовые сборки</Link
+                >Посмотреть готовые сборки экзоскелетов</Link
+            >
+            или
+            <Link :href="frames()" class="underline"
+                >посмотреть каталог экзоскелетов</Link
             >
         </p>
         <nav

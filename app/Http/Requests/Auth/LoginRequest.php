@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Composables\PasswordValidation;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
 {
+    use PasswordValidation;
+    
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -25,7 +28,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'login' => ['required', 'string', 'email'],
-            'password' => ['required', 'string', User::PASSWORD_REGEX_VALIDATION],
+            'password' => $this->getPasswordReceiveValidation(),
             'remember' => ['boolean'],
         ];
     }
@@ -42,7 +45,7 @@ class LoginRequest extends FormRequest
             'login.email' => 'Укажите почту.',
             'password.required' => 'Укажите пароль.',
             'password.string' => 'Пароль введён не в формате пароля.',
-            'password.regex' => 'Недопустимые символы для пароля. Допустимые: латиница, цифры, спецсимволы.'
+            'password.regex' => 'Недопустимые символы для пароля. Допустимые: латиница, цифры, спецсимволы.',
         ];
     }
 }

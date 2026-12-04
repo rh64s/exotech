@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    public const int MAX_QUANTITY = 1000;
+    public const int MAX_QUANTITY = 10;
 
     public function authorizeScheme(User $user, Scheme $scheme): void
     {
@@ -66,9 +66,10 @@ class OrderService
         ];
     }
 
-    public function place(User $user, Scheme $scheme, int $quantity, string $token): Order
+    /** @param list<array<string, int|string|null>> $items */
+    public function place(User $user, Scheme $scheme, array $items, string $token): Order
     {
-        return DB::transaction(function () use ($user, $scheme, $quantity, $token): Order {
+        return DB::transaction(function () use ($user, $scheme, $items, $token): Order {
             $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
             $this->authorizeScheme($user, $scheme);
             if (! $scheme->completed) {
@@ -80,17 +81,25 @@ class OrderService
                 throw ValidationException::withMessages(['quote' => 'Состав или стоимость изменились. Проверьте заказ и подтвердите его снова.']);
             }
 
+            $quantity = count($items);
             $total = $quote['unitPrice'] * $quantity;
             if ($quantity < 1 || $quantity > self::MAX_QUANTITY || $total > 9_999_999_999) {
-                throw ValidationException::withMessages(['quantity' => 'Уменьшите количество сборок: превышен допустимый размер заказа.']);
+                throw ValidationException::withMessages(['quantity' => 'Укажите допустимое количество экзоскелетов с учётом суммы заказа.']);
             }
 
-            return $user->orders()->create([
+            $order = $user->orders()->create([
                 'scheme_id' => $scheme->id,
                 'quantity' => $quantity,
                 'price' => sprintf('%d.%02d', intdiv($total, 100), $total % 100),
                 'status' => OrderStatus::ON_CONSIDER,
             ]);
+            $order->items()->createMany(array_map(
+                fn (array $measurements, int $index): array => [...$measurements, 'position' => $index + 1],
+                $items,
+                array_keys($items),
+            ));
+
+            return $order;
         }, attempts: 3);
     }
 

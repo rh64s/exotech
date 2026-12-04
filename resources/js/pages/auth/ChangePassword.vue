@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-import { update } from "@/actions/App/Http/Controllers/ProfilePasswordController";
-import { index as showProfile } from "@/actions/App/Http/Controllers/ProfileController";
-import { Button, FormField } from "@/shared/ui";
-import HeaderTitle from "@/widgets/HeaderTitle.vue";
+import { update } from '@/actions/App/Http/Controllers/ProfilePasswordController';
+import { index as showProfile } from '@/actions/App/Http/Controllers/ProfileController';
+import { Button, FormField } from '@/shared/ui';
+import HeaderTitle from '@/widgets/HeaderTitle.vue';
 
 const form = useForm({
-    current_password: "",
-    password: "",
-    password_confirmation: "",
+    current_password: '',
+    password: '',
+    password_confirmation: '',
 });
 
 function submit(): void {
@@ -56,9 +56,11 @@ function submit(): void {
                 />
                 <div class="password-actions">
                     <Button type="submit" :disabled="form.processing">
-                        {{ form.processing ? "Сохраняем…" : "Изменить пароль" }}
+                        {{ form.processing ? 'Сохраняем…' : 'Изменить пароль' }}
                     </Button>
-                    <Link :href="showProfile.url()" class="profile-link">Вернуться в профиль</Link>
+                    <Link :href="showProfile.url()" class="profile-link text-p"
+                        >Вернуться в профиль</Link
+                    >
                 </div>
             </form>
         </section>

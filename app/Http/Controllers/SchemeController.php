@@ -49,7 +49,7 @@ class SchemeController extends Controller
     {
         $schemeService->setCompleted($scheme, true);
 
-        return to_route('orders.create', $scheme);
+        return to_route('schemes.show', $scheme);
     }
 
     public function reopen(Scheme $scheme, SchemeService $schemeService): RedirectResponse

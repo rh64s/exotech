@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from "@inertiajs/vue3";
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-import { store } from "@/actions/App/Http/Controllers/Auth/RegisterController";
-import { login } from "@/routes/index";
-import { Button, FormField } from "@/shared/ui";
+import { store } from '@/actions/App/Http/Controllers/Auth/RegisterController';
+import { login } from '@/routes/index';
+import { Button, FormField } from '@/shared/ui';
 
 const form = useForm({
-    surname: "",
-    name: "",
-    patronymic: "",
-    phone: "",
-    email: "",
-    password: "",
-    password_confirmation: "",
+    surname: '',
+    name: '',
+    patronymic: '',
+    phone: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
 });
 
 function submit(): void {
-    form.transform((data) => ({ 
+    form.transform((data) => ({
         ...data,
-        phone: data.phone.replace(/\D/g, '')
+        phone: data.phone.replace(/\D/g, ''),
     })).post(store.url(), {
-        onFinish: () => form.reset("password", "password_confirmation"),
+        onFinish: () => form.reset('password', 'password_confirmation'),
     });
 }
 </script>
@@ -109,8 +109,8 @@ function submit(): void {
                 <Button type="submit" :disabled="form.processing">
                     {{
                         form.processing
-                            ? "Создаём аккаунт…"
-                            : "Зарегистрироваться"
+                            ? 'Создаём аккаунт…'
+                            : 'Зарегистрироваться'
                     }}
                 </Button>
             </form>

@@ -125,57 +125,6 @@ function slotRoute(slotId: number) {
             {{ $page.props.flash.success }}
         </p>
 
-        <section
-            v-if="$page.props.auth.canOrder"
-            class="grid gap-3 rounded-2xl bg-(--color-surface) p-6"
-            aria-labelledby="constructor-order"
-        >
-            <h2 id="constructor-order" class="text-h3">Заказ сборки</h2>
-            <p
-                v-if="$page.props.errors.scheme"
-                role="alert"
-                class="text-(--color-error)"
-            >
-                {{ $page.props.errors.scheme }}
-            </p>
-            <p v-if="confirming && !scheme.completed" class="text-small">
-                Сборка станет завершённой, и её состав больше нельзя будет
-                менять без возврата в черновик. На следующем шаге вы выберете
-                количество перед отправкой заказа.
-            </p>
-            <p v-if="hasActiveOrders" class="text-small">
-                Состав сборки нельзя изменить, пока по ней есть активные заказы.
-            </p>
-            <div class="flex flex-wrap gap-3">
-                <template v-if="scheme.completed">
-                    <Button :href="createOrder.url(scheme.id)">Заказать</Button>
-                    <Button
-                        v-if="!hasActiveOrders"
-                        variant="secondary"
-                        :disabled="completion.processing"
-                        @click="completion.submit(reopen(scheme.id))"
-                        >Вернуть в черновик</Button
-                    >
-                </template>
-                <template v-else-if="confirming">
-                    <Button
-                        :disabled="completion.processing"
-                        @click="completion.submit(complete(scheme.id))"
-                        >Подтвердить и перейти к оформлению</Button
-                    >
-                    <Button
-                        variant="secondary"
-                        :disabled="completion.processing"
-                        @click="confirming = false"
-                        >Отмена</Button
-                    >
-                </template>
-                <Button v-else @click="confirming = true"
-                    >Завершить и заказать</Button
-                >
-            </div>
-        </section>
-
         <CatalogFilters
             v-if="!scheme.completed && activeSlot !== null"
             :action="show.url(scheme.id)"
@@ -228,6 +177,71 @@ function slotRoute(slotId: number) {
             </SlotCard>
         </section>
 
+        <section
+            class="grid gap-3 rounded-2xl bg-(--color-surface) p-6"
+            aria-labelledby="constructor-completion"
+        >
+            <h2 id="constructor-completion" class="text-h3">
+                Состояние сборки
+            </h2>
+            <p
+                v-if="$page.props.errors.scheme"
+                role="alert"
+                class="text-(--color-error)"
+            >
+                {{ $page.props.errors.scheme }}
+            </p>
+            <p v-if="confirming && !scheme.completed" class="text-small">
+                Сборка станет завершённой, и её состав больше нельзя будет
+                менять без возврата в черновик.
+            </p>
+            <p v-if="hasActiveOrders" class="text-small">
+                Состав сборки нельзя изменить, пока по ней есть активные заказы.
+            </p>
+            <p
+                v-if="$page.props.auth.canOrder"
+                class="text-small text-(--color-second)"
+            >
+                Рост, вес и другие мерки указываются при оформлении заказа
+                отдельно для каждого экзоскелета.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <template v-if="scheme.completed">
+                    <Button
+                        v-if="$page.props.auth.canOrder"
+                        :href="createOrder.url(scheme.id)"
+                        >Заказать</Button
+                    >
+                    <Button
+                        v-if="!hasActiveOrders"
+                        variant="secondary"
+                        :disabled="completion.processing"
+                        @click="completion.submit(reopen(scheme.id))"
+                        >Вернуть в черновик</Button
+                    >
+                </template>
+                <template v-else-if="confirming">
+                    <Button
+                        :disabled="completion.processing"
+                        @click="
+                            completion.submit(complete(scheme.id), {
+                                onSuccess: () => (confirming = false),
+                            })
+                        "
+                        >Подтвердить завершение</Button
+                    >
+                    <Button
+                        variant="secondary"
+                        :disabled="completion.processing"
+                        @click="confirming = false"
+                        >Отмена</Button
+                    >
+                </template>
+                <Button v-else @click="confirming = true"
+                    >Завершить сборку</Button
+                >
+            </div>
+        </section>
         <section
             class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-(--color-surface) p-6"
         >

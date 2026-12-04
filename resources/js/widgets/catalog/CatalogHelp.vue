@@ -7,7 +7,8 @@ import { Button } from '@/shared/ui';
         <div class="catalog-help__text">
             <h2 class="catalog-help__title">Не нашли нужный модуль?</h2>
             <p class="catalog-help__description">
-                Откройте карточку экзоскелета, чтобы посмотреть совместимые модули.<br />
+                Откройте карточку экзоскелета, чтобы посмотреть совместимые
+                модули.<br />
                 Вы можете также спросить наших экспертов.
             </p>
         </div>

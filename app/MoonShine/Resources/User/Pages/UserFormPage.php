@@ -36,6 +36,7 @@ class UserFormPage extends FormPage
                 'email',
                 'password',
                 'role_id',
+                'blocked',
             ])),
         ];
     }
@@ -52,7 +53,7 @@ class UserFormPage extends FormPage
 
     protected function rules(DataWrapperContract $item): array
     {
-        return [];
+        return ['blocked' => ['sometimes', 'boolean']];
     }
 
     /**

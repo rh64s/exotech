@@ -14,7 +14,7 @@ const value = defineModel<string>({ required: true });
         <select
             :id="id"
             v-model="value"
-            class="text-p rounded-xl border border-(--color-mid) bg-(--color-base) p-3"
+            class="select-field text-p rounded-xl border border-(--color-mid) bg-(--color-base)"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="error ? `${id}-error` : undefined"
         >
@@ -36,3 +36,16 @@ const value = defineModel<string>({ required: true });
         </p>
     </div>
 </template>
+
+<style scoped>
+.select-field {
+    padding: 13px 16px; /* 13 потому что если ставить 12 оно ниже чем FormField */
+    border-radius: 12px;
+}
+.select-field > option {
+    font-size: var(--text-p);
+}
+.select-field > option:active {
+    background: var(--color-accent);
+}
+</style>

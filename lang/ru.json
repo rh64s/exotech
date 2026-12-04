@@ -1,5 +1,13 @@
 {
     "The given data was invalid.": "Переданы некорректные данные.",
     "(and :count more error)": "(и ещё :count ошибка)",
-    "(and :count more errors)": "(и ещё :count ошибка)|(и ещё :count ошибки)|(и ещё :count ошибок)"
+    "(and :count more errors)": "(и ещё :count ошибка)|(и ещё :count ошибки)|(и ещё :count ошибок)",
+    "Reset your password": "Сброс пароля",
+    "You are receiving this email because we received a password reset request for your account.": "Мы получили запрос на сброс пароля для вашего аккаунта.",
+    "Reset Password": "Установить новый пароль",
+    "This password reset link will expire in :count minutes.": "Ссылка для сброса пароля действует :count мин.",
+    "If you did not request a password reset, no further action is required.": "Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.",
+    "Hello!": "Здравствуйте!",
+    "Regards,": "С уважением,",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Если кнопка «:actionText» не работает, скопируйте ссылку ниже и вставьте её в адресную строку браузера:"
 }

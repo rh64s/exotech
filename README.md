@@ -15,7 +15,7 @@
     - MoonShine (админ-панель)
 - Vue 3 (throught Inertia.js)
 
-## Запуск
+## Локальный запуск
 
 Вам потребуется **Docker**.
 
@@ -24,3 +24,8 @@
 На 80 порту будет открыт сервер.
 Для `dev` разработки: `./vendor/sail/bin npm run dev`
 Для запсука `build`: `./vendor/sail/bin npm run build`
+
+Также, используется Laravel Worker, который отвечает за рассылку писем по очереди.
+Чтобы его включить:
+
+`./vendor/sail/bin artisan queue:work -v`

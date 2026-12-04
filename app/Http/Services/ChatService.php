@@ -6,6 +6,7 @@ use App\Http\Resources\ChatMessageResource;
 use App\Models\Chat;
 use App\Models\Message;
 use App\Models\User;
+use App\Notifications\SupportReplied;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -89,6 +90,12 @@ class ChatService
         ];
     }
 
+    /**
+     * создание чата пользователем вместе с первым сообщением
+     *
+     * @param  User  $client  кто конкретно
+     * @param  string  $subject  тема
+     */
     public function createTicket(User $client, string $subject, string $content): Chat
     {
         return DB::transaction(function () use ($client, $subject, $content): Chat {
@@ -134,9 +141,15 @@ class ChatService
             $current = Chat::query()->lockForUpdate()->findOrFail($chat->id);
             Gate::forUser($user)->authorize('access-chat', $current);
             abort_unless($current->is_active, 403, 'Обращение закрыто.');
-            abort_if($user->isSupportStaff() && $current->assigned_to_user_id !== $user->id, 403, 'Ответить может только ответственный.');
+            $userIsStaff = $user->isSupportStaff();
+            abort_if($userIsStaff && $current->assigned_to_user_id !== $user->id, 403, 'Ответить может только ответственный.');
+            $message = $current->messages()->create(['content' => $content, 'user_id' => $user->id]);
 
-            return $current->messages()->create(['content' => $content, 'user_id' => $user->id]);
+            if ($userIsStaff) {
+                $current->client?->notify((new SupportReplied($current->id))->afterCommit());
+            }
+
+            return $message;
         });
     }
 

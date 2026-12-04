@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'canOrder' => Gate::allows('place-orders'),
+                'canAccessStaffPanel' => $request->user()?->isSupportStaff() === true,
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

@@ -18,6 +18,8 @@ class RoleResource extends ModelResource
 {
     protected string $model = Role::class;
 
+    protected bool $withPolicy = true;
+
     protected string $title = 'Роли';
 
     /**

@@ -3,14 +3,13 @@
         <div class="footer_content">
             <div class="footer__top">
                 <div class="footer__brand">
-                    <img src="/favicon.svg">
+                    <img src="/favicon.svg" />
                     <span class="footer__tagline">
                         Технология под ваше движение.
                     </span>
                 </div>
 
-                <nav class="footer__nav" aria-label="Подвал">
-                </nav>
+                <nav class="footer__nav" aria-label="Подвал"></nav>
             </div>
 
             <div class="footer__bottom">
