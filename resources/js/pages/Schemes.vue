@@ -111,6 +111,7 @@ function deleteScheme(id: number): void {
                 :key="scheme.id"
                 :scheme="scheme"
                 :number="index + 1"
+                can-delete
                 @remove="deleteScheme(scheme.id)"
             />
         </section>

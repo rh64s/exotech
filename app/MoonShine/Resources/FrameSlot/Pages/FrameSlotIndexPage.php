@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\FrameSlot\Pages;
 
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
+use MoonShine\Contracts\UI\ActionButtonContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
@@ -42,7 +43,9 @@ class FrameSlotIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        [, $frame, $zone, $interface] = FrameSlotResource::slotFields();
+
+        return [$frame->required(false)->nullable(), $zone->required(false)->nullable(), $interface->required(false)->nullable()];
     }
 
     /**

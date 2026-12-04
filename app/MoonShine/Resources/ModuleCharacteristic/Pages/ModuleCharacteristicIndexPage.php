@@ -49,7 +49,7 @@ class ModuleCharacteristicIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return ModuleCharacteristicFields::forFilters(['module_id', 'characteristic_id']);
     }
 
     /**

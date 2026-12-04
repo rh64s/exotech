@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->decimal('price', 10, 2);
             $table->enum('status', OrderStatus::values())->default(OrderStatus::ON_CONSIDER);
             $table->timestamps();

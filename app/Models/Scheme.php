@@ -35,14 +35,24 @@ class Scheme extends Model
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->where('schemes.official', true)
-            ->where('schemes.completed', true)
-            ->whereNull('schemes.user_id');
+        $query->shared()->where('schemes.official', true)->where('schemes.completed', true);
+    }
+
+    /** @param Builder<Scheme> $query */
+    #[Scope]
+    protected function shared(Builder $query): void
+    {
+        $query->whereNull('schemes.user_id');
+    }
+
+    public function isShared(): bool
+    {
+        return $this->user_id === null;
     }
 
     public function isPublished(): bool
     {
-        return $this->official && $this->completed && $this->user_id === null;
+        return $this->isShared() && $this->official && $this->completed;
     }
 
     /** @return HasMany<Order, $this> */

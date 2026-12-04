@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\User\Pages;
 
 use App\MoonShine\Resources\User\UserFields;
 use App\MoonShine\Resources\User\UserResource;
+use Illuminate\Validation\Rule;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
@@ -28,15 +29,11 @@ class UserFormPage extends FormPage
     {
         return [
             Box::make(UserFields::only([
-                'id',
                 'surname',
                 'name',
                 'patronymic',
                 'phone',
                 'email',
-                'password',
-                'role_id',
-                'blocked',
             ])),
         ];
     }
@@ -53,7 +50,13 @@ class UserFormPage extends FormPage
 
     protected function rules(DataWrapperContract $item): array
     {
-        return ['blocked' => ['sometimes', 'boolean']];
+        return [
+            'surname' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'patronymic' => ['nullable', 'string', 'max:255'],
+            'phone' => ['required', 'digits:11', Rule::unique('users')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')],
+        ];
     }
 
     /**

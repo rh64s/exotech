@@ -50,9 +50,7 @@ class FrameIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        $type = FrameFields::make()['support_type'];
-
-        return [$type->required(false)];
+        return FrameFields::forFilters(['support_type']);
     }
 
     /**

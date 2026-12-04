@@ -14,6 +14,7 @@ use MoonShine\Laravel\QueryTags\QueryTag;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\Metrics\Wrapped\Metric;
 use MoonShine\UI\Components\Table\TableBuilder;
+use MoonShine\UI\Fields\Text;
 use Throwable;
 
 /**
@@ -53,7 +54,12 @@ class UserIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return [
+            ...UserFields::forFilters(['surname', 'name']),
+            Text::make('Email', 'email'),
+            ...UserFields::forFilters(['role_id']),
+            UserFields::booleanFilter('Заблокирован', 'blocked'),
+        ];
     }
 
     /**

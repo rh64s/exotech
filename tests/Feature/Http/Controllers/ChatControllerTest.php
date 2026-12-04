@@ -5,6 +5,7 @@ use App\Models\Message;
 use App\Models\Role;
 use App\Models\User;
 use App\MoonShine\Resources\Chat\ChatResource;
+use App\Notifications\SupportReplied;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\Faker\ChatSeeder as FakerChatSeeder;
 use Database\Seeders\Faker\RoleSeeder as FakerRoleSeeder;
@@ -12,6 +13,7 @@ use Database\Seeders\Faker\UserSeeder as FakerUserSeeder;
 use Database\Seeders\MoreRealistic\ChatSeeder as RealisticChatSeeder;
 use Database\Seeders\MoreRealistic\RoleSeeder as RealisticRoleSeeder;
 use Database\Seeders\MoreRealistic\UserSeeder as RealisticUserSeeder;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function createChatUser(string $role = 'client'): User
@@ -243,6 +245,7 @@ it('shows the shared queue to support staff without automatically claiming a tic
 })->with(['expert', 'admin']);
 
 it('requires an explicit claim, rejects a second claim, and allows only the assignee to reply', function () {
+    Notification::fake();
     $client = createChatUser();
     $expert = createChatUser('expert');
     $admin = createChatUser('admin');
@@ -274,6 +277,9 @@ it('requires an explicit claim, rejects a second claim, and allows only the assi
     $this->actingAs($expert)->deleteJson(route('chats.release', $ticket))->assertOk()
         ->assertJsonPath('is_assigned', false)->assertJsonPath('status', 'waiting');
     $this->actingAs($admin)->postJson(route('chats.claim', $ticket))->assertOk()->assertJsonPath('can_reply', true);
+    Notification::assertSentTo($client, SupportReplied::class, fn (SupportReplied $notification, array $channels): bool => $notification->chatId === $ticket->id
+        && $channels === ['mail']);
+    Notification::assertCount(1);
 });
 
 it('returns 409 when staff try to claim a closed ticket', function () {
@@ -328,7 +334,7 @@ it('lets only a MoonShine admin reassign support tickets to eligible staff', fun
     $url = route('moonshine.crud.update', ['resourceUri' => app(ChatResource::class)->getUriKey(), 'resourceItem' => $ticket->id]);
     $payload = ['name' => $ticket->name, 'assigned_to_user_id' => $replacement->id, 'is_active' => true];
 
-    $this->actingAs($expert)->putJson($url, $payload)->assertRedirect(route('home'));
+    $this->actingAs($expert)->putJson($url, $payload)->assertForbidden();
     $this->actingAs($admin)->putJson($url, [...$payload, 'assigned_to_user_id' => $client->id])
         ->assertUnprocessable()->assertJsonValidationErrors('assigned_to_user_id');
     expect($ticket->fresh()->assigned_to_user_id)->toBe($expert->id);

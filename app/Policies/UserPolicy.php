@@ -13,12 +13,12 @@ class UserPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->isSupportStaff();
     }
 
     public function view(User $user, User $item): bool
     {
-        return $user->hasRole('admin');
+        return $user->isSupportStaff();
     }
 
     public function create(User $user): bool
@@ -27,6 +27,11 @@ class UserPolicy
     }
 
     public function update(User $user, User $item): bool
+    {
+        return false;
+    }
+
+    public function setBlocked(User $user, User $item): bool
     {
         return $user->hasRole('admin');
     }

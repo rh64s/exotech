@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('scheme_id')
                 ->constrained('schemes', 'id')->cascadeOnDelete();
             $table->foreignId('module_id')
-                ->constrained('modules');
-            $table->foreignId('frame_slot_id')->constrained();
+                ->constrained('modules')->cascadeOnDelete();
+            $table->foreignId('frame_slot_id')->constrained()->cascadeOnDelete();
             $table->index(['scheme_id', 'frame_slot_id']);
             $table->timestamps();
         });

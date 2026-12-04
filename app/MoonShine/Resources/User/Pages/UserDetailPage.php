@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\User\Pages;
 
+use App\Models\User;
+use App\MoonShine\Resources\Scheme\SchemeResource;
 use App\MoonShine\Resources\User\UserFields;
 use App\MoonShine\Resources\User\UserResource;
+use Illuminate\Support\Facades\Gate;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Pages\Crud\DetailPage;
 use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
+use MoonShine\UI\Components\FormBuilder;
 use MoonShine\UI\Components\Table\TableBuilder;
+use MoonShine\UI\Fields\Hidden;
 use Throwable;
 
 /**
@@ -40,7 +46,14 @@ class UserDetailPage extends DetailPage
 
     protected function buttons(): ListOf
     {
-        return parent::buttons();
+        $buttons = parent::buttons();
+        $user = $this->getItem();
+
+        if ($user instanceof User) {
+            $buttons->add(ActionButton::make('Сборки пользователя', app(SchemeResource::class)->getOwnerIndexUrl($user->id)));
+        }
+
+        return $buttons;
     }
 
     /**
@@ -83,8 +96,15 @@ class UserDetailPage extends DetailPage
      */
     protected function bottomLayer(): array
     {
-        return [
-            ...parent::bottomLayer(),
-        ];
+        $components = parent::bottomLayer();
+        $user = $this->getItem();
+
+        if ($user instanceof User && Gate::allows('setBlocked', $user)) {
+            $components[] = FormBuilder::make(route('moonshine.users.blocked', $user))
+                ->fields([Hidden::make(column: 'blocked')->setValue($user->blocked ? '0' : '1')])
+                ->submit($user->blocked ? 'Разблокировать пользователя' : 'Заблокировать пользователя');
+        }
+
+        return $components;
     }
 }

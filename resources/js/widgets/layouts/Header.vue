@@ -9,6 +9,7 @@ import { index as orders } from '@/routes/orders';
 import { index as staffPanel } from '@/routes/moonshine';
 import { Button } from '@/shared/ui';
 import { index as schemes } from '@/routes/schemes';
+import { index as staffSchemes } from '@/routes/staff/schemes';
 import { index as profile } from '@/actions/App/Http/Controllers/ProfileController';
 
 const page = usePage();
@@ -108,6 +109,14 @@ watch(
                                 low-padding
                             >
                                 Мои заказы
+                            </Button>
+                            <Button
+                                v-if="page.props.auth.canAccessStaffPanel"
+                                :href="staffSchemes.url()"
+                                variant="ghost"
+                                low-padding
+                            >
+                                Схемы
                             </Button>
                             <Button
                                 v-if="page.props.auth.canAccessStaffPanel"

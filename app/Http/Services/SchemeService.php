@@ -8,9 +8,11 @@ use App\Models\FrameSlot;
 use App\Models\Scheme;
 use App\Models\SchemeModule;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -28,7 +30,31 @@ class SchemeService
         ];
     }
 
+    /** @return array<string, mixed> */
+    public function sharedSchemesPageData(string $search, ?string $status): array
+    {
+        $query = $this->withCardData(Scheme::query()->shared());
+
+        if ($search !== '') {
+            $query->whereLike('name', '%'.$search.'%');
+        }
+
+        match ($status) {
+            'published' => $query->published(),
+            'unpublished' => $query->whereNot(fn (Builder $query): Builder => $query->published()),
+            default => null,
+        };
+
+        return [
+            'schemes' => $query->latest('id')->simplePaginate(12)->withQueryString()
+                ->through(fn (Scheme $scheme): array => [...$this->cardData($scheme), 'published' => $scheme->isPublished()]),
+            'filters' => ['search' => $search, 'status' => $status],
+        ];
+    }
+
     /**
+     * абсолютный loader текущего чуда
+     *
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
@@ -49,8 +75,12 @@ class SchemeService
         $compatibleModules = $scheme->completed ? null : $activeSlot?->compatibleModules();
 
         return [
-            'scheme' => $scheme->only('id', 'name', 'completed'),
-            'hasActiveOrders' => $scheme->completed && $scheme->hasActiveOrders(),
+            'scheme' => [
+                ...$scheme->only('id', 'name', 'description', 'completed'),
+                'shared' => $scheme->isShared(),
+                'published' => $scheme->isPublished(),
+            ],
+            'hasActiveOrders' => $scheme->hasActiveOrders(),
             'frameName' => $scheme->frame->module->name,
             'frameSupportTypeLabel' => $scheme->frame->support_type->toString(),
             'frameImageUrl' => $scheme->frame->module->imageUrl(),
@@ -81,37 +111,51 @@ class SchemeService
      */
     private function getUserSchemes(User $user, string $sort): array
     {
-        $query = $user->schemes();
+        $query = $this->withCardData($user->schemes()->getQuery());
         match ($sort) {
             'name' => $query->orderBy('name')->orderBy('id'),
             'oldest' => $query->oldest()->orderBy('id'),
             default => $query->latest()->latest('id'),
         };
 
-        return array_values($query
-            ->with('frame.module:id,name,image_path,price')
-            ->withCount('installations')
-            ->get()
-            ->map(fn (Scheme $scheme): array => [
-                'id' => $scheme->id,
-                'name' => $scheme->name,
-                'frame_name' => $scheme->frame->module->name,
-                'frame_image_url' => $scheme->frame->module->imageUrl(),
-                'frame_price' => $scheme->frame->module->price,
-                'installations_count' => $scheme->installations_count,
-            ])
-            ->values()
-            ->all());
+        return array_values($query->get()->map(fn (Scheme $scheme): array => $this->cardData($scheme))->all());
+    }
+
+    /** @param Builder<Scheme> $query
+     * @return Builder<Scheme>
+     */
+    private function withCardData(Builder $query): Builder
+    {
+        return $query->with('frame.module:id,name,image_path,price')->withCount('installations');
+    }
+
+    /** @return array{id: int, name: string, frame_name: string, frame_image_url: ?string, frame_price: string, installations_count: int} */
+    private function cardData(Scheme $scheme): array
+    {
+        return [
+            'id' => $scheme->id,
+            'name' => $scheme->name,
+            'frame_name' => $scheme->frame->module->name,
+            'frame_image_url' => $scheme->frame->module->imageUrl(),
+            'frame_price' => $scheme->frame->module->price,
+            'installations_count' => $scheme->installations_count,
+        ];
     }
 
     public function create(User $user, Frame $frame): Scheme
     {
+        // тут создаем схему, в createDraft решаем давать id или нет в поле user_id
         return DB::transaction(function () use ($user, $frame): Scheme {
-            return $this->lockUserWithCapacity($user)->schemes()->create([
+            $scheme = $this->createDraft($user, [
                 'frame_id' => $frame->id,
-                'name' => $frame->module->name,
-                'description' => 'Пользовательская сборка',
+                'name' => '',
+                'description' => $user->isSupportStaff() ? '' : 'Пользовательская сборка',
             ]);
+            $prefix = $scheme->isShared() ? 'Служебная сборка' : 'Пользовательская сборка';
+            $suffix = ' №'.$scheme->id;
+            $scheme->update(['name' => Str::limit($prefix.' '.$frame->module->name, 255 - Str::length($suffix), '').$suffix]);
+
+            return $scheme;
         });
     }
 
@@ -119,7 +163,7 @@ class SchemeService
     {
         return DB::transaction(function () use ($user, $build): Scheme {
             $template = Scheme::query()->published()->lockForUpdate()->findOrFail($build);
-            $copy = $this->lockUserWithCapacity($user)->schemes()->create([
+            $copy = $this->createDraft($user, [
                 'frame_id' => $template->frame_id,
                 'name' => $template->name,
                 'description' => $template->description,
@@ -131,6 +175,14 @@ class SchemeService
 
             return $copy;
         });
+    }
+
+    /** @param array{frame_id: int, name: string, description: string} $attributes */
+    private function createDraft(User $user, array $attributes): Scheme
+    {
+        return $user->isSupportStaff()
+            ? Scheme::query()->create($attributes)
+            : $this->lockUserWithCapacity($user)->schemes()->create($attributes);
     }
 
     private function lockUserWithCapacity(User $user): User
@@ -228,10 +280,22 @@ class SchemeService
         DB::transaction(function () use ($scheme, $completed): void {
             $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
             Gate::authorize('update-scheme', $scheme);
+            if (! $completed && $scheme->isPublished()) {
+                throw ValidationException::withMessages(['scheme' => 'Сначала снимите схему с публикации.']);
+            }
             if (! $completed && $scheme->hasActiveOrders()) {
                 throw ValidationException::withMessages(['scheme' => 'Нельзя вернуть сборку в черновик, пока у неё есть активные заказы.']);
             }
             $scheme->update(['completed' => $completed]);
+        });
+    }
+
+    public function setPublished(Scheme $scheme, bool $published): void
+    {
+        DB::transaction(function () use ($scheme, $published): void {
+            $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
+            Gate::authorize('manage-shared-scheme', $scheme);
+            $scheme->update($published ? ['official' => true, 'completed' => true] : ['official' => false]);
         });
     }
 
@@ -242,16 +306,17 @@ class SchemeService
         }
     }
 
-    public function delete(Scheme $scheme): void
+    public function delete(Scheme $scheme): bool
     {
-        DB::transaction(function () use ($scheme): void {
+        return DB::transaction(function () use ($scheme): bool {
             $scheme = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
-            Gate::authorize('update-scheme', $scheme);
-            if ($scheme->orders()->exists()) {
-                throw ValidationException::withMessages(['scheme' => 'Нельзя удалить сборку, связанную с оформленными заказами.']);
+            if ($scheme->hasActiveOrders()) {
+                throw ValidationException::withMessages(['scheme' => 'Нельзя удалить сборку, пока по ней есть активные заказы.']);
             }
 
-            $scheme->delete();
+            $scheme->orders()->update(['scheme_id' => null]);
+
+            return (bool) $scheme->delete();
         });
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Scheme;
 
+use App\Http\Services\SchemeService;
 use App\Models\Scheme;
 use App\MoonShine\Resources\Scheme\Pages\SchemeDetailPage;
 use App\MoonShine\Resources\Scheme\Pages\SchemeFormPage;
 use App\MoonShine\Resources\Scheme\Pages\SchemeIndexPage;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use MoonShine\Contracts\Core\DependencyInjection\FieldsContract;
 use MoonShine\Contracts\Core\PageContract;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
@@ -22,34 +22,27 @@ class SchemeResource extends ModelResource
 {
     protected string $model = Scheme::class;
 
+    protected bool $withPolicy = true;
+
     protected string $title = 'Сборки';
+
+    public function getOwnerIndexUrl(int $userId): string
+    {
+        return $this->getIndexPageUrl([$this->getQueryParamName('filter').'[user_id]' => $userId]);
+    }
 
     /**
      * @param  DataWrapperContract<Scheme>  $item
-     * @return DataWrapperContract<Scheme>
      */
-    public function save(DataWrapperContract $item, ?FieldsContract $fields = null): DataWrapperContract
+    public function delete(DataWrapperContract $item, ?FieldsContract $fields = null): bool
     {
-        $scheme = $item->getOriginal();
-        if (! $scheme->exists) {
-            return parent::save($item, $fields);
-        }
+        return app(SchemeService::class)->delete($item->getOriginal());
+    }
 
-        return DB::transaction(function () use ($scheme, $item, $fields): DataWrapperContract {
-            $current = Scheme::query()->lockForUpdate()->findOrFail($scheme->id);
-            $saved = parent::save($item, $fields);
-
-            if ($current->hasActiveOrders()) {
-                $updated = Scheme::query()->findOrFail($current->id);
-                if (! $updated->completed || $updated->only(['frame_id', 'user_id', 'official']) !== $current->only(['frame_id', 'user_id', 'official'])) {
-                    throw ValidationException::withMessages([
-                        'completed' => 'Нельзя снять завершение или переназначить сборку, пока у неё есть активные заказы.',
-                    ]);
-                }
-            }
-
-            return $saved;
-        });
+    /** @param array<int|string> $ids */
+    public function massDelete(array $ids): void
+    {
+        DB::transaction(fn () => parent::massDelete($ids));
     }
 
     /**

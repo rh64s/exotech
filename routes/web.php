@@ -10,6 +10,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\SchemeController;
+use App\Http\Controllers\StaffSchemeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AppController::class, 'homePage'])->name('home');
@@ -47,6 +48,13 @@ Route::middleware('auth')->controller(SchemeController::class)->group(function (
     Route::delete('/schemes/{scheme}', 'destroy')->name('schemes.destroy');
     Route::post('/schemes/{scheme}/installations', 'addModule')->name('schemes.install');
     Route::delete('/schemes/{scheme}/installations/{installation}', 'removeModule')->whereNumber('installation')->name('schemes.remove');
+});
+
+Route::middleware('auth')->prefix('staff/schemes')->name('staff.schemes.')->controller(StaffSchemeController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::patch('/{scheme}', 'update')->name('update');
+    Route::post('/{scheme}/publication', 'publish')->name('publish');
+    Route::delete('/{scheme}/publication', 'unpublish')->name('unpublish');
 });
 
 Route::middleware(['auth', 'can:place-orders'])->name('orders.')->controller(OrderController::class)->group(function () {

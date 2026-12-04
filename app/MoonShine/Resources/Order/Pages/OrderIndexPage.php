@@ -52,7 +52,7 @@ class OrderIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return OrderFields::forFilters(['status', 'user_id', 'created_at']);
     }
 
     /**

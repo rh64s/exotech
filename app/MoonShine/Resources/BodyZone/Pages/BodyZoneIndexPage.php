@@ -48,7 +48,7 @@ class BodyZoneIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return BodyZoneFields::forFilters(['name', 'parent_id']);
     }
 
     /**

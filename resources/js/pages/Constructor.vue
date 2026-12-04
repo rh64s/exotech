@@ -3,7 +3,8 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { frames } from '@/routes/catalog';
 import { create as createOrder } from '@/routes/orders';
-import { complete, index, reopen, show } from '@/routes/schemes';
+import { complete, destroy, index, reopen, show } from '@/routes/schemes';
+import { index as staffSchemes } from '@/routes/staff/schemes';
 import { Button } from '@/shared/ui';
 import ModuleImage from '@/widgets/catalog/ModuleImage.vue';
 import {
@@ -16,13 +17,22 @@ import {
 } from '@/widgets/catalog';
 import BuildSummary from '@/widgets/constructor/BuildSummary.vue';
 import ModulePicker from '@/widgets/constructor/ModulePicker.vue';
+import SharedSchemeSettings from '@/widgets/constructor/SharedSchemeSettings.vue';
 import SlotCard, {
     type ConstructorSlot,
 } from '@/widgets/constructor/SlotCard.vue';
 
 const props = defineProps<{
-    scheme: { id: number; name: string; completed: boolean };
+    scheme: {
+        id: number;
+        name: string;
+        description: string;
+        completed: boolean;
+        shared: boolean;
+        published: boolean;
+    };
     hasActiveOrders: boolean;
+    canDeleteScheme: boolean;
     frameName: string;
     frameSupportTypeLabel: string | null;
     frameImageUrl: string | null;
@@ -40,8 +50,12 @@ const props = defineProps<{
 }>();
 
 const activeSlot = computed(() => props.filters.active_slot);
+const schemesUrl = computed(() =>
+    props.scheme.shared ? staffSchemes.url() : index.url(),
+);
 const confirming = ref(false);
 const completion = useForm({});
+const deletion = useForm({});
 const appliedQuery = computed(() => filterQuery(props.filters));
 const installedCount = computed(() =>
     props.slots.reduce((count, slot) => count + slot.installed.length, 0),
@@ -70,6 +84,14 @@ function slotRoute(slotId: number) {
         }),
     });
 }
+
+function deleteScheme() {
+    if (
+        window.confirm('Удалить эту сборку со всеми установленными модулями?')
+    ) {
+        deletion.submit(destroy(props.scheme.id), { preserveScroll: 'errors' });
+    }
+}
 </script>
 
 <template>
@@ -79,25 +101,31 @@ function slotRoute(slotId: number) {
             class="text-small flex gap-3 text-(--color-second)"
             aria-label="Навигация"
         >
-            <Link :href="index()" class="underline">Мои сборки</Link>
+            <Link :href="schemesUrl" class="underline">
+                {{ scheme.shared ? 'Схемы' : 'Мои сборки' }}
+            </Link>
             <span aria-hidden="true">/</span>
             <span>Конструктор</span>
         </nav>
 
-        <header class="island island-gradient-light island-banner">
+        <section class="island island-gradient-light island-banner">
             <div class="grid min-w-0 flex-1 gap-3 max-sm:basis-full">
                 <p class="text-small font-semibold text-(--color-accent)">
                     Шаг 2 · Комплектующие
                 </p>
-                <h1 class="text-h2 wrap-anywhere">{{ frameName }}</h1>
+                <h1 class="text-h2 wrap-anywhere">
+                    {{ scheme.shared ? scheme.name : frameName }}
+                </h1>
                 <p class="text-small font-semibold">
                     {{ frameSupportTypeLabel ?? 'Тип поддержки не указан' }}
                 </p>
                 <p class="text-p text-(--color-second)">
                     {{
-                        scheme.completed
-                            ? 'Сборка завершена. Чтобы изменить состав, верните её в черновик.'
-                            : 'Добавляйте совместимые модули к экзоскелету. Сборка сохраняется автоматически.'
+                        scheme.published
+                            ? 'Схема опубликована. Чтобы изменить состав, сначала снимите её с публикации.'
+                            : scheme.completed
+                              ? 'Сборка завершена. Чтобы изменить состав, верните её в черновик.'
+                              : 'Добавляйте совместимые модули к экзоскелету. Сборка сохраняется автоматически.'
                     }}
                 </p>
             </div>
@@ -106,7 +134,7 @@ function slotRoute(slotId: number) {
                 :alt="`Каркас: ${frameName}`"
                 class="h-52 w-full shrink-0 sm:w-68"
             />
-        </header>
+        </section>
 
         <BuildSummary
             :frame-name="frameName"
@@ -124,6 +152,12 @@ function slotRoute(slotId: number) {
         >
             {{ $page.props.flash.success }}
         </p>
+
+        <SharedSchemeSettings
+            v-if="scheme.shared"
+            :key="scheme.id"
+            :scheme="scheme"
+        />
 
         <CatalogFilters
             v-if="!scheme.completed && activeSlot !== null"
@@ -177,26 +211,30 @@ function slotRoute(slotId: number) {
             </SlotCard>
         </section>
 
+        <p
+            v-if="$page.props.errors.scheme"
+            role="alert"
+            class="text-(--color-error)"
+        >
+            {{ $page.props.errors.scheme }}
+        </p>
         <section
+            v-if="!scheme.shared || scheme.completed"
             class="grid gap-3 rounded-2xl bg-(--color-surface) p-6"
             aria-labelledby="constructor-completion"
         >
             <h2 id="constructor-completion" class="text-h3">
                 Состояние сборки
             </h2>
-            <p
-                v-if="$page.props.errors.scheme"
-                role="alert"
-                class="text-(--color-error)"
-            >
-                {{ $page.props.errors.scheme }}
-            </p>
             <p v-if="confirming && !scheme.completed" class="text-small">
                 Сборка станет завершённой, и её состав больше нельзя будет
                 менять без возврата в черновик.
             </p>
             <p v-if="hasActiveOrders" class="text-small">
                 Состав сборки нельзя изменить, пока по ней есть активные заказы.
+            </p>
+            <p v-else-if="scheme.published" class="text-small">
+                Снимите схему с публикации, чтобы вернуть её в черновик.
             </p>
             <p
                 v-if="$page.props.auth.canOrder"
@@ -213,7 +251,7 @@ function slotRoute(slotId: number) {
                         >Заказать</Button
                     >
                     <Button
-                        v-if="!hasActiveOrders"
+                        v-if="!hasActiveOrders && !scheme.published"
                         variant="secondary"
                         :disabled="completion.processing"
                         @click="completion.submit(reopen(scheme.id))"
@@ -251,9 +289,28 @@ function slotRoute(slotId: number) {
                     Вы можете вернуться к ней в любое время.
                 </p>
             </div>
-            <Button :href="index.url()" variant="secondary"
-                >К моим сборкам</Button
-            >
+            <div class="flex flex-wrap gap-3">
+                <Button :href="schemesUrl" variant="secondary">
+                    {{ scheme.shared ? 'К списку схем' : 'К моим сборкам' }}
+                </Button>
+                <template v-if="canDeleteScheme">
+                    <p
+                        v-if="hasActiveOrders"
+                        class="text-small self-center text-(--color-second)"
+                    >
+                        Удаление недоступно: по сборке есть активные заказы.
+                    </p>
+                    <Button
+                        v-else
+                        variant="ghost"
+                        class="text-(--color-error)"
+                        :disabled="deletion.processing"
+                        @click="deleteScheme"
+                    >
+                        Удалить сборку
+                    </Button>
+                </template>
+            </div>
         </section>
     </div>
 </template>

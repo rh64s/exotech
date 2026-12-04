@@ -16,7 +16,6 @@ use App\MoonShine\Resources\Module\ModuleResource;
 use App\MoonShine\Resources\ModuleType\ModuleTypeResource;
 use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\Role\RoleResource;
-use App\MoonShine\Resources\Scheme\SchemeResource;
 use App\MoonShine\Resources\User\UserResource;
 use MoonShine\ColorManager\ColorManager;
 use MoonShine\ColorManager\Palettes\SkyPalette;
@@ -56,8 +55,8 @@ final class MoonShineLayout extends AppLayout
             ...$isAdmin
                 ? [
                     MenuGroup::make(static fn (): string|array => __('moonshine::ui.resource.system'), [
-                        MenuItem::make(UserResource::class),
                         MenuItem::make(RoleResource::class, 'Роли'),
+                        MenuItem::make(MessageResource::class, 'Сообщения'),
                     ]),
                 ]
                 : [],
@@ -70,14 +69,14 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(AttachmentInterfaceResource::class, 'Интерфейсы креплений'),
                 MenuItem::make(FrameSlotResource::class, 'Крепления экзоскелетов'),
             ]),
+            MenuItem::make(UserResource::class),
             MenuItem::make(Dashboard::class),
             MenuItem::make(ModuleResource::class),
             MenuItem::make(FrameResource::class),
+            MenuItem::make(static fn (): string => route('staff.schemes.index'), 'Схемы'),
             ...$isAdmin
                 ? [
-                    MenuItem::make(SchemeResource::class),
                     MenuItem::make(ChatResource::class, 'Чаты'),
-                    MenuItem::make(MessageResource::class, 'Сообщения'),
                 ]
                 : [],
             MenuItem::make(OrderResource::class, 'Заказы'),

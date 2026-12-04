@@ -13,7 +13,7 @@ export type SavedScheme = {
     installations_count: number;
 };
 
-defineProps<{ scheme: SavedScheme; number: number }>();
+defineProps<{ scheme: SavedScheme; number?: number; canDelete?: boolean }>();
 defineEmits<{ remove: [] }>();
 </script>
 
@@ -25,9 +25,12 @@ defineEmits<{ remove: [] }>();
             <span
                 class="text-small font-semibold tracking-wide text-(--color-second)"
             >
-                СБОРКА {{ String(number).padStart(2, '0') }}
+                <slot name="label">
+                    СБОРКА {{ String(number).padStart(2, '0') }}
+                </slot>
             </span>
             <Button
+                v-if="canDelete"
                 variant="ghost"
                 low-padding
                 :aria-label="`Удалить сборку ${scheme.name}`"

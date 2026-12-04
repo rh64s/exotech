@@ -3,7 +3,7 @@
 use App\MoonShine\Authentication\AdminMiddleware;
 use App\MoonShine\Controllers\InventoryController;
 use App\MoonShine\Controllers\OrderStatusController;
-use App\MoonShine\Controllers\SchemeInstallationController;
+use App\MoonShine\Controllers\UserBlockController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(config('moonshine.prefix'))
@@ -13,8 +13,8 @@ Route::prefix(config('moonshine.prefix'))
         Route::post('/orders/{order}/status/{status}', OrderStatusController::class)
             ->whereNumber('order')->name('orders.status');
 
-        Route::post('/schemes/{scheme}/installations', SchemeInstallationController::class)
-            ->whereNumber('scheme')->name('schemes.installations.store');
+        Route::post('/users/{user}/blocked', UserBlockController::class)
+            ->whereNumber('user')->name('users.blocked');
 
         Route::prefix('inventory')->name('inventory.')->controller(InventoryController::class)->group(function (): void {
             Route::post('/modules', 'storeModule')->name('modules.store');

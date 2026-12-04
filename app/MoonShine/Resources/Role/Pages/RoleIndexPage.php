@@ -47,7 +47,7 @@ class RoleIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return RoleFields::forFilters(['name']);
     }
 
     /**

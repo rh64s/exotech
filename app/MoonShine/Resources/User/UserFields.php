@@ -11,7 +11,6 @@ use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\ID;
-use MoonShine\UI\Fields\Password;
 use MoonShine\UI\Fields\Phone;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Switcher;
@@ -29,7 +28,6 @@ final class UserFields extends FieldSet
         'patronymic' => 'Отчество',
         'phone' => 'Телефон',
         'email' => 'Email',
-        'password' => 'Пароль',
         'role_id' => 'Роль',
         'email_verified_at' => 'Email подтверждён',
         'created_at' => 'Создан',
@@ -49,7 +47,6 @@ final class UserFields extends FieldSet
             'patronymic' => Text::make(self::LABELS['patronymic'], 'patronymic'),
             'phone' => Phone::make(self::LABELS['phone'], 'phone')->required(),
             'email' => Email::make(self::LABELS['email'], 'email')->required(),
-            'password' => Password::make(self::LABELS['password'], 'password'),
             'role_id' => Select::make(self::LABELS['role_id'], 'role_id')
                 ->options(static fn (): array => Role::query()->pluck('name', 'id')->toArray()),
             'email_verified_at' => Date::make(self::LABELS['email_verified_at'], 'email_verified_at'),

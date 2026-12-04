@@ -50,7 +50,7 @@ class MessageIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return MessageFields::forFilters(['content', 'user_id', 'chat_id', 'created_at']);
     }
 
     /**

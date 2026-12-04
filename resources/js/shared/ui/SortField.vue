@@ -1,16 +1,20 @@
 <script setup lang="ts">
-defineProps<{
-    id: string;
-    options: ReadonlyArray<{ value: string; label: string }>;
-    error?: string;
-}>();
+withDefaults(
+    defineProps<{
+        id: string;
+        label?: string;
+        options: ReadonlyArray<{ value: string; label: string }>;
+        error?: string;
+    }>(),
+    { label: 'Сортировка' },
+);
 
 const value = defineModel<string>({ required: true });
 </script>
 
 <template>
     <div class="grid gap-2">
-        <label :for="id" class="text-p font-semibold">Сортировка</label>
+        <label :for="id" class="text-p font-semibold">{{ label }}</label>
         <select
             :id="id"
             v-model="value"

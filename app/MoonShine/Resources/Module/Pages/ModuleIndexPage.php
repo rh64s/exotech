@@ -52,7 +52,7 @@ class ModuleIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return ModuleFields::forFilters(['name', 'module_type_id', 'attachment_interface_id', 'body_zone_id']);
     }
 
     /**

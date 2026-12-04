@@ -48,7 +48,7 @@ class AttachmentInterfaceIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return AttachmentInterfaceFields::forFilters(['name', 'type']);
     }
 
     /**

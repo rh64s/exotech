@@ -6,6 +6,7 @@ namespace App\MoonShine\Fields;
 
 use InvalidArgumentException;
 use MoonShine\Contracts\UI\FieldContract;
+use MoonShine\UI\Fields\Select;
 
 abstract class FieldSet
 {
@@ -36,5 +37,27 @@ abstract class FieldSet
         }
 
         return $fields;
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @return list<FieldContract>
+     */
+    public static function forFilters(array $names): array
+    {
+        return array_map(static function (FieldContract $field): FieldContract {
+            $field->required(false);
+
+            if ($field instanceof Select) {
+                $field->nullable();
+            }
+
+            return $field;
+        }, static::only($names));
+    }
+
+    public static function booleanFilter(string $label, string $column): Select
+    {
+        return Select::make($label, $column)->options([1 => 'Да', 0 => 'Нет'])->nullable();
     }
 }

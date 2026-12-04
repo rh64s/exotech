@@ -49,7 +49,7 @@ class CharacteristicIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return CharacteristicFields::forFilters(['name', 'unit', 'data_type']);
     }
 
     /**

@@ -48,7 +48,7 @@ class ModuleTypeIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return ModuleTypeFields::forFilters(['name', 'description']);
     }
 
     /**

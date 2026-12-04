@@ -48,7 +48,7 @@ class OrderDetailPage extends DetailPage
     {
         $buttons = parent::buttons();
         $order = $this->getItem();
-        if ($order instanceof Order && $order->scheme_id !== null && auth()->user()?->hasRole('admin')) {
+        if ($order instanceof Order && $order->scheme_id !== null) {
             $buttons->add(ActionButton::make('Исходная сборка', app(SchemeResource::class)->getDetailPageUrl($order->scheme_id)));
         }
 

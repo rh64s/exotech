@@ -11,6 +11,7 @@ import {
     show as showScheme,
     store as createScheme,
 } from '@/routes/schemes';
+import { index as staffSchemes } from '@/routes/staff/schemes';
 import { Button } from '@/shared/ui';
 import CompatibleModules from '@/widgets/catalog/CompatibleModules.vue';
 import FrameMounts from '@/widgets/catalog/FrameMounts.vue';
@@ -229,7 +230,12 @@ function addToAssembly(): void {
                         as="button"
                         class="btn btn-primary"
                     >
-                        Выбрать экзоскелет <Arrow aria-hidden="true" />
+                        {{
+                            $page.props.auth.canAccessStaffPanel
+                                ? 'Создать служебную схему'
+                                : 'Выбрать экзоскелет'
+                        }}
+                        <Arrow aria-hidden="true" />
                     </Link>
                 </div>
 
@@ -300,10 +306,16 @@ function addToAssembly(): void {
             </Button>
             <Button
                 v-if="$page.props.auth.user"
-                :href="schemes.url()"
+                :href="
+                    $page.props.auth.canAccessStaffPanel
+                        ? staffSchemes.url()
+                        : schemes.url()
+                "
                 variant="ghost"
                 low-padding
-                >Мои схемы</Button
+                >{{
+                    $page.props.auth.canAccessStaffPanel ? 'Схемы' : 'Мои схемы'
+                }}</Button
             >
         </section>
     </div>

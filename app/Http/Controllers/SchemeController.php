@@ -35,7 +35,10 @@ class SchemeController extends Controller
     ): Response {
         Gate::authorize('update-scheme', $scheme);
 
-        return Inertia::render('Constructor', $schemeService->constructorPageData($scheme, $request->validated()));
+        return Inertia::render('Constructor', [
+            ...$schemeService->constructorPageData($scheme, $request->validated()),
+            'canDeleteScheme' => Gate::allows('delete-scheme-from-constructor', $scheme),
+        ]);
     }
 
     public function store(Request $request, Frame $frame, SchemeService $schemeService): RedirectResponse
@@ -84,9 +87,11 @@ class SchemeController extends Controller
 
     public function destroy(CatalogShowRequest $request, Scheme $scheme, SchemeService $schemeService): RedirectResponse
     {
-        Gate::authorize('update-scheme', $scheme);
+        Gate::authorize('delete-scheme-from-constructor', $scheme);
         $schemeService->delete($scheme);
 
-        return to_route('schemes.index', $request->safe()->only('sort'));
+        return $scheme->isShared()
+            ? to_route('staff.schemes.index')
+            : to_route('schemes.index', $request->safe()->only('sort'));
     }
 }

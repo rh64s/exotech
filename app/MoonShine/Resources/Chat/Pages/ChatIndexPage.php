@@ -50,7 +50,10 @@ class ChatIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return [
+            ...ChatFields::forFilters(['name', 'client_id', 'assigned_to_user_id', 'created_at']),
+            ChatFields::booleanFilter('Активен', 'is_active'),
+        ];
     }
 
     /**

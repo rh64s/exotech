@@ -129,6 +129,7 @@ test('a guest sees the installed modules and is sent back to the chosen template
 
     $this->get(route('catalog.builds.show', $template))->assertInertia(fn (Assert $page) => $page
         ->component('catalog/Build')->where('build.installations.0.name', $module->name)
+        ->where('build.frame_module_id', $template->frame->module_id)
         ->where('build.installations.0.module_id', $module->id)
         ->where('build.installations.0.zone', $slot->bodyZone->name));
     $this->get(route('catalog.builds.prepare-copy', $template))->assertRedirect(route('login'));

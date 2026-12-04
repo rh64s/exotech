@@ -14,6 +14,8 @@ use App\MoonShine\Resources\Module\ModuleResource;
 use App\MoonShine\Resources\ModuleCharacteristic\ModuleCharacteristicResource;
 use App\MoonShine\Resources\ModuleType\ModuleTypeResource;
 use App\MoonShine\Resources\Order\OrderResource;
+use App\MoonShine\Resources\Scheme\SchemeResource;
+use App\MoonShine\Resources\User\UserResource;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +33,8 @@ class AdminMiddleware
         ModuleCharacteristicResource::class,
         ModuleTypeResource::class,
         OrderResource::class,
+        SchemeResource::class,
+        UserResource::class,
     ];
 
     public function handle(Request $request, Closure $next): Response

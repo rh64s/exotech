@@ -51,7 +51,11 @@ class SchemeIndexPage extends IndexPage
      */
     protected function filters(): iterable
     {
-        return [];
+        return [
+            ...SchemeFields::forFilters(['name', 'user_id', 'frame_id']),
+            SchemeFields::booleanFilter('Завершена', 'completed'),
+            SchemeFields::booleanFilter('Официальная', 'official'),
+        ];
     }
 
     /**

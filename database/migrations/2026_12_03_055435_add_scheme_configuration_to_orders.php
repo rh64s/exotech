@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->foreignId('scheme_id')->nullable()->constrained()->restrictOnDelete();
+            $table->foreignId('scheme_id')->nullable()->constrained()->cascadeOnDelete();
             $table->unsignedSmallInteger('quantity')->default(1);
         });
     }

@@ -42,12 +42,12 @@ class AppServiceProvider extends ServiceProvider
             ? Response::allow()
             : Response::denyAsNotFound());
 
-        Gate::define(
-            'update-scheme',
-            function (User $user, Scheme $scheme) {
-                return $user->id === $scheme->user_id;
-            }
-        );
+        Gate::define('manage-shared-schemes', fn (User $user): bool => $user->isSupportStaff());
+        Gate::define('manage-shared-scheme', fn (User $user, Scheme $scheme): bool => $user->isSupportStaff() && $scheme->isShared());
+        Gate::define('update-scheme', fn (User $user, Scheme $scheme): bool => $user->id === $scheme->user_id
+            || $user->can('manage-shared-scheme', $scheme));
+        Gate::define('delete-scheme-from-constructor', fn (User $user, Scheme $scheme): bool => $user->id === $scheme->user_id
+            || ($scheme->isShared() && $user->can('delete', $scheme)));
         Gate::define('place-orders', fn (User $user): bool => $user->hasRole('client'));
     }
 

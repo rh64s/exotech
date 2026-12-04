@@ -13,6 +13,7 @@ use App\MoonShine\Resources\FrameSlot\Pages\FrameSlotDetailPage;
 use App\MoonShine\Resources\FrameSlot\Pages\FrameSlotFormPage;
 use App\MoonShine\Resources\FrameSlot\Pages\FrameSlotIndexPage;
 use MoonShine\Contracts\Core\PageContract;
+use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Resources\ModelResource;
 use MoonShine\UI\Fields\ID;
@@ -28,6 +29,9 @@ class FrameSlotResource extends ModelResource
 
     protected string $title = 'Крепления';
 
+    /**
+     * @return list<FieldContract>
+     */
     public static function slotFields(): array
     {
         return [
