@@ -5,12 +5,11 @@ namespace App\Http\Requests\Profile;
 use App\Composables\PasswordValidation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class UpdatePasswordRequest extends FormRequest
 {
     use PasswordValidation;
-    
+
     public function authorize(): bool
     {
         return $this->user() !== null;

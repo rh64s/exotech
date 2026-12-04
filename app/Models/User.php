@@ -47,7 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable, SoftDeletes;
 
     public const SUPPORT_ROLES = ['expert', 'admin'];
-    
+
     protected function casts(): array
     {
         return [

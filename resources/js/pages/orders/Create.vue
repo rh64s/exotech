@@ -108,7 +108,9 @@ function submit() {
                 class="flex flex-col gap-7"
                 aria-labelledby="order-measurements"
             >
-                <br><hr><br>
+                <br />
+                <hr />
+                <br />
                 <h2 id="order-measurements" class="text-h3">
                     Мерки пользователей
                 </h2>
@@ -121,7 +123,7 @@ function submit() {
                     :key="index"
                     class="grid min-w-0 gap-4 rounded-xl border border-(--color-mid) p-4 sm:grid-cols-2"
                 >
-                    <legend class="px-2 font-semibold text-p">
+                    <legend class="text-p px-2 font-semibold">
                         Экзоскелет № {{ index + 1 }}
                     </legend>
                     <p

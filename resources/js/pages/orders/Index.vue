@@ -33,7 +33,7 @@ defineProps<{
             >
                 <Link
                     :href="show(order.id)"
-                    class="justify-self-start font-semibold underline text-p"
+                    class="text-p justify-self-start font-semibold underline"
                 >
                     Заказ №{{ order.id
                     }}<template v-if="order.scheme_name">

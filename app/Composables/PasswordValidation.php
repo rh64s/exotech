@@ -11,11 +11,11 @@ trait PasswordValidation
      */
     protected function getPasswordCreateValidation(bool $required = true)
     {
-        return array_merge($required ? ["required"] : [], ["string", "confirmed", "min:8", "max:255", $this->regex]);
+        return array_merge($required ? ['required'] : [], ['string', 'confirmed', 'min:8', 'max:255', $this->regex]);
     }
 
     protected function getPasswordReceiveValidation(bool $required = true)
     {
-        return array_merge($required ? ["required"] : [], ["string", $this->regex]);
+        return array_merge($required ? ['required'] : [], ['string', $this->regex]);
     }
 }

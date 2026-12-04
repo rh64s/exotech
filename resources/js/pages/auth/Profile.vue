@@ -129,9 +129,7 @@ function saveAvatar(): void {
                     <h2>Личные данные</h2>
                     <p>Эти данные видны в вашем профиле.</p>
                 </div>
-                <Button :href="editPassword.url()">
-                    Изменить пароль
-                </Button>
+                <Button :href="editPassword.url()"> Изменить пароль </Button>
             </div>
 
             <form class="profile-form" @submit.prevent="saveProfile">
