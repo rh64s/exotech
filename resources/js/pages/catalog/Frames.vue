@@ -38,6 +38,7 @@ defineProps<{
         <div class="frames-page__layout">
             <CatalogFilters
                 class="frames-page__filters"
+                variant="frames"
                 :action="frames.url()"
                 :types="types"
                 :support-types="support_types"
@@ -45,7 +46,6 @@ defineProps<{
                 :price-bounds="price_bounds"
                 :filters="filters"
                 search-label="Поиск по названию экзоскелета"
-                frame-limits
             />
             <div class="frames-page__list">
                 <InfiniteScroll data="items" preserve-url>

@@ -14,7 +14,7 @@
 
             <div class="footer__bottom">
                 <span>© 2026 ЭКЗО</span>
-                <a href="#">Политика конфиденциальности</a>
+                <a href="mailto:exotech@exotech.ru">exotech@exotech.ru</a>
             </div>
         </div>
     </footer>

@@ -27,23 +27,22 @@ test('the frames catalog sends frame and product IDs without module-only data', 
         );
 });
 
-test('frame filters combine name, price, type, weight, and assembly weight limit', function () {
+test('frame filters combine name, price, type, and frame weight', function () {
     $type = ModuleType::factory()->create();
-    $makeFrame = fn (array $attributes = [], int $weightLimit = 15_000): Frame => Frame::factory()
+    $makeFrame = fn (array $attributes = []): Frame => Frame::factory()
         ->for(Module::factory()->state($attributes + [
             'name' => 'Knee frame',
             'price' => 500,
             'module_type_id' => $type->id,
             'weight_g' => 2000,
         ]))
-        ->create(['max_total_weight_g' => $weightLimit]);
+        ->create();
 
     $match = $makeFrame();
     $makeFrame(['name' => 'Hip frame']);
     $makeFrame(['price' => 100]);
     $makeFrame(['price' => 900]);
     $makeFrame(['weight_g' => 2001]);
-    $makeFrame(weightLimit: 14_999);
     $makeFrame(['module_type_id' => ModuleType::factory()->create()->id]);
     Module::factory()->create(['price' => 999, 'name' => 'Knee module']);
 
@@ -53,19 +52,32 @@ test('frame filters combine name, price, type, weight, and assembly weight limit
         'min_price' => 200,
         'max_price' => 600,
         'max_weight_g' => 2000,
-        'min_total_weight_g' => 15_000,
     ]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('items.data', 1)
             ->where('items.data.0.frame_id', $match->id)
             ->where('filters.max_weight_g', 2000)
-            ->where('filters.min_total_weight_g', 15_000)
             ->where('price_bounds.min', 100)
             ->where('price_bounds.max', 900)
             ->has('types', 2)
         );
 });
+
+test('the frames catalog ignores the old assembly weight limit query parameter', function (int|string $limit) {
+    $frame = Frame::factory()->create(['max_total_weight_g' => 14_999]);
+
+    $this->get(route('catalog.frames', ['min_total_weight_g' => $limit]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('items.data', 1)
+            ->where('items.data.0.frame_id', $frame->id)
+            ->missing('filters.min_total_weight_g')
+        );
+})->with([
+    'limit higher than the frame supports' => [15_000],
+    'fractional limit' => ['1.5'],
+]);
 
 test('the frames catalog rejects invalid filters', function (array $filters, string $field) {
     $this->get(route('catalog.frames', $filters))
@@ -73,7 +85,6 @@ test('the frames catalog rejects invalid filters', function (array $filters, str
         ->assertSessionHasErrors($field);
 })->with([
     'negative frame weight' => [['max_weight_g' => -1], 'max_weight_g'],
-    'noninteger assembly limit' => [['min_total_weight_g' => '1.5'], 'min_total_weight_g'],
     'inverted price range' => [['min_price' => 200, 'max_price' => 100], 'max_price'],
 ]);
 

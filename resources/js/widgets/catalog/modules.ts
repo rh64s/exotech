@@ -25,7 +25,6 @@ export type CatalogFilterState = {
     min_price: number | null;
     max_price: number | null;
     max_weight_g?: number | null;
-    min_total_weight_g?: number | null;
     sort?: string;
 };
 

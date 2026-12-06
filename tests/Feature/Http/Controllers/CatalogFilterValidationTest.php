@@ -22,7 +22,6 @@ it('returns field errors without changing the applied catalog filters', function
     'negative price' => [['min_price' => '-1'], 'min_price'],
     'reversed price range' => [['min_price' => '200', 'max_price' => '100'], 'max_price'],
     'fractional frame weight' => [['max_weight_g' => '2.5'], 'max_weight_g'],
-    'negative weight limit' => [['min_total_weight_g' => '-1'], 'min_total_weight_g'],
     'overlong search' => [['search' => str_repeat('а', 101)], 'search'],
 ]);
 

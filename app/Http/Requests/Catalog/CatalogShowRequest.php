@@ -39,7 +39,6 @@ class CatalogShowRequest extends FormRequest
                 $this->routeIs('catalog.frames') => [
                     'support_type' => ['nullable', Rule::enum(FrameSupportType::class)],
                     'max_weight_g' => ['nullable', 'integer', 'min:0'],
-                    'min_total_weight_g' => ['nullable', 'integer', 'min:0'],
                     'sort' => ['nullable', 'in:catalog,'.self::PRODUCT_SORTS],
                 ],
                 $this->routeIs('catalog.builds.index') => [

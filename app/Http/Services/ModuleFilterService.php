@@ -21,7 +21,6 @@ class ModuleFilterService
             ...$this->productFilters($validated),
             'support_type' => $validated['support_type'] ?? null,
             'max_weight_g' => isset($validated['max_weight_g']) ? (int) $validated['max_weight_g'] : null,
-            'min_total_weight_g' => isset($validated['min_total_weight_g']) ? (int) $validated['min_total_weight_g'] : null,
             'sort' => (string) ($validated['sort'] ?? 'catalog'),
         ];
     }
@@ -65,11 +64,7 @@ class ModuleFilterService
         $frames
             ->when($filters['search'] !== '', fn (Builder $query) => $query->whereLike('modules.name', '%'.$filters['search'].'%'))
             ->when($filters['support_type'] !== null, fn (Builder $query) => $query->whereRelation('frame', 'support_type', $filters['support_type']))
-            ->when($filters['max_weight_g'] !== null, fn (Builder $query) => $query->where('modules.weight_g', '<=', $filters['max_weight_g']))
-            ->when($filters['min_total_weight_g'] !== null, fn (Builder $query) => $query->whereHas(
-                'frame',
-                fn (Builder $frame) => $frame->where('max_total_weight_g', '>=', $filters['min_total_weight_g']),
-            ));
+            ->when($filters['max_weight_g'] !== null, fn (Builder $query) => $query->where('modules.weight_g', '<=', $filters['max_weight_g']));
 
         return $this->sortProducts($frames, $filters['sort']);
     }

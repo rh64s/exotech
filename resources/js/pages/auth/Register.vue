@@ -37,7 +37,7 @@ function submit(): void {
 
             <form class="auth__form" @submit.prevent="submit">
                 <div class="auth__row">
-                    <FormField>
+                    <FormField
                         id="surname"
                         v-model="form.surname"
                         label="Фамилия"

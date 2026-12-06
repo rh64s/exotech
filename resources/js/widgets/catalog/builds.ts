@@ -1,3 +1,11 @@
+export type BuildCatalogFilterState = {
+    search: string;
+    support_type: string | null;
+    module_ids: number[];
+    max_weight_g: number | null;
+    sort: string;
+};
+
 export type CatalogBuild = {
     id: number;
     name: string;
