@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
         $roles = Role::pluck('id', 'name');
         foreach ([
             ['anna', 'Анна', 'Белова', 'Сергеевна', 'client'],
-            ['igor', 'Игорь', 'Мельников', 'Олегович', 'client'],
+            ['igor', 'Глицин', 'Николаевич', 'Олегов', 'client'],
             ['elena', 'Елена', 'Соколова', 'Игоревна', 'expert'],
             ['maria', 'Мария', 'Крылова', 'Павловна', 'client'],
             ['pavel', 'Павел', 'Козлов', 'Сергеевич', 'client'],

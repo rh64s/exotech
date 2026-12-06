@@ -19,7 +19,7 @@ class AdminSeeder extends Seeder
         $adminRole = Role::query()->where('name', 'admin')->firstOrFail();
 
         User::firstOrCreate(
-            ['email' => 'email@notexists.com'],
+            ['email' => 'admin@example.test'],
             [
                 'surname' => 'admin',
                 'name' => 'admin',
