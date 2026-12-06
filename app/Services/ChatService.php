@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Services;
+namespace App\Services;
 
 use App\Http\Resources\ChatMessageResource;
 use App\Models\Chat;

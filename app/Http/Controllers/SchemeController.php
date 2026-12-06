@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\CatalogShowRequest;
 use App\Http\Requests\Constructor\InstallModuleRequest;
-use App\Http\Services\SchemeService;
 use App\Models\Frame;
 use App\Models\Scheme;
 use App\Models\User;
+use App\Services\SchemeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Services\SchemeService;
 use App\Models\Scheme;
 use App\MoonShine\Resources\Scheme\SchemeResource;
+use App\Services\SchemeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

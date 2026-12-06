@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\CatalogShowRequest;
-use App\Http\Services\BuildCatalogService;
-use App\Http\Services\CatalogService;
-use App\Http\Services\SchemeService;
 use App\Models\Module;
 use App\Models\Scheme;
 use App\Models\User;
+use App\Services\BuildCatalogService;
+use App\Services\CatalogService;
+use App\Services\SchemeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

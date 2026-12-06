@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Services\BuildCatalogService;
+use App\Services\BuildCatalogService;
 use Inertia\Inertia;
 use Inertia\Response;
 
