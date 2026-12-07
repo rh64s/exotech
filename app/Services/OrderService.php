@@ -20,13 +20,6 @@ class OrderService
         abort_unless($scheme->user_id === $user->id || $scheme->isPublished(), 404);
     }
 
-    /**
-     * @return array{
-     *     configuration: array{frame: array{id: int, name: string}, parts: list<array{slot_id: int, zone: string, interface: string, module_id: int, name: string, quantity: int}>},
-     *     unitPrice: int,
-     *     token: string
-     * }
-     */
     public function quote(Scheme $scheme): array
     {
         $scheme->load([
@@ -66,7 +59,6 @@ class OrderService
         ];
     }
 
-    /** @param list<array<string, int|string|null>> $items */
     public function place(User $user, Scheme $scheme, array $items, string $token): Order
     {
         return DB::transaction(function () use ($user, $scheme, $items, $token): Order {

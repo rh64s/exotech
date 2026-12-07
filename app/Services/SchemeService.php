@@ -20,7 +20,6 @@ class SchemeService
 {
     public function __construct(private ModuleFilterService $moduleFilterService) {}
 
-    /** @return array<string, mixed> */
     public function schemesPageData(User $user, string $sort): array
     {
         return [
@@ -30,7 +29,6 @@ class SchemeService
         ];
     }
 
-    /** @return array<string, mixed> */
     public function sharedSchemesPageData(string $search, ?string $status): array
     {
         $query = $this->withCardData(Scheme::query()->shared());
@@ -52,12 +50,6 @@ class SchemeService
         ];
     }
 
-    /**
-     * абсолютный loader текущего чуда
-     *
-     * @param  array<string, mixed>  $validated
-     * @return array<string, mixed>
-     */
     public function constructorPageData(Scheme $scheme, array $validated): array
     {
         $scheme->load(
@@ -106,9 +98,6 @@ class SchemeService
         ];
     }
 
-    /**
-     * @return list<array{id: int, name: string, frame_name: string, frame_image_url: ?string, frame_price: string, installations_count: int}>
-     */
     private function getUserSchemes(User $user, string $sort): array
     {
         $query = $this->withCardData($user->schemes()->getQuery());
@@ -121,15 +110,11 @@ class SchemeService
         return array_values($query->get()->map(fn (Scheme $scheme): array => $this->cardData($scheme))->all());
     }
 
-    /** @param Builder<Scheme> $query
-     * @return Builder<Scheme>
-     */
     private function withCardData(Builder $query): Builder
     {
         return $query->with('frame.module:id,name,image_path,price')->withCount('installations');
     }
 
-    /** @return array{id: int, name: string, frame_name: string, frame_image_url: ?string, frame_price: string, installations_count: int} */
     private function cardData(Scheme $scheme): array
     {
         return [
@@ -177,7 +162,6 @@ class SchemeService
         });
     }
 
-    /** @param array{frame_id: int, name: string, description: string} $attributes */
     private function createDraft(User $user, array $attributes): Scheme
     {
         return $user->isSupportStaff()
@@ -199,10 +183,6 @@ class SchemeService
         return $lockedUser;
     }
 
-    /**
-     * @param  Collection<int, FrameSlot>  $slots
-     * @return list<array<string, mixed>>
-     */
     private function getConstructorSlots(Scheme $scheme, Collection $slots): array
     {
         return array_values($slots
@@ -224,10 +204,6 @@ class SchemeService
             ->all());
     }
 
-    /**
-     * @param  array<string, mixed>  $validated
-     * @return array<string, mixed>
-     */
     public function installFromConstructor(Scheme $scheme, array $validated): array
     {
         $slotId = (int) $validated['frame_slot_id'];

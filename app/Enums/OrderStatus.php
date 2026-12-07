@@ -9,13 +9,11 @@ enum OrderStatus: string
     case DENIED = 'denied';
     case ON_CONSIDER = 'consider';
 
-    /** @return list<self> */
     public static function active(): array
     {
         return [self::ON_CONSIDER, self::IN_PROGRESS];
     }
 
-    /** @return list<self> */
     public function nextStatuses(): array
     {
         return match ($this) {
@@ -35,11 +33,6 @@ enum OrderStatus: string
         };
     }
 
-    /**
-     * Get all enum values.
-     *
-     * @return list<string>
-     */
     public static function values(): array
     {
         return array_map(fn (self $case): string => $case->value, self::cases());

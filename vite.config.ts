@@ -18,7 +18,6 @@ export default defineConfig({
                 }),
             ],
         }),
-        vueDevTools({ appendTo: 'resources/js/app.ts' }),
         inertia(),
         tailwindcss(),
         vue({

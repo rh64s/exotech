@@ -28,7 +28,7 @@ class RegisterRequest extends FormRequest
         return [
             'surname' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Яa-zA-ZёЁ]*$/u'],
             'name' => ['required', 'string', 'max:255', 'regex:/^[а-яА-Яa-zA-ZёЁ]*$/u'],
-            'patronymic' => ['nullable', 'string', 'max:255', 'regex:/^[а-яА-ЯёЁ]*$/u'],
+            'patronymic' => ['nullable', 'string', 'max:255', 'regex:/^[а-яА-Яa-zA-ZёЁ]*$/u'],
             'phone' => ['required', 'string', 'digits:11', 'unique:users,phone'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => $this->getPasswordCreateValidation(),

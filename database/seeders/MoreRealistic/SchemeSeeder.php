@@ -12,7 +12,6 @@ class SchemeSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /** @var array<string, array{string, string, array<string, int>}> */
     public const array TEMPLATES = [
         'Поддержка в работе' => ['Рама «Смена»', 'Грузовой каркас с двумя карманами для инструмента.', ['Карман для инструмента' => 2]],
         'Работа при слабом свете' => ['Рама «Ритм»', 'Фонари на обеих руках для подсветки рабочей зоны.', ['Наручный фонарь' => 1, 'Компактный фонарь' => 1]],
@@ -26,9 +25,6 @@ class SchemeSeeder extends Seeder
         'Активная конфигурация' => ['Рама «Вектор»', 'Активная основа со сменной батареей и контейнером.', ['Батарея 24 В' => 1, 'Контейнер' => 1]],
     ];
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         $frames = Module::whereHas('frame')->with('frame')->get()->keyBy('name');

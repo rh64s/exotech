@@ -22,7 +22,6 @@ class StoreOrderRequest extends FormRequest
         return true;
     }
 
-    /** @return array<string, list<string>> */
     public function rules(): array
     {
         $rules = [
@@ -43,7 +42,6 @@ class StoreOrderRequest extends FormRequest
         return $rules;
     }
 
-    /** @return array<string, string> */
     public function messages(): array
     {
         return [
@@ -54,13 +52,11 @@ class StoreOrderRequest extends FormRequest
         ];
     }
 
-    /** @return array<string, string> */
     public function attributes(): array
     {
         return ['quantity' => 'количество экзоскелетов', 'quote' => 'данные заказа'];
     }
 
-    /** @return list<\Closure(Validator): void> */
     public function after(): array
     {
         return [

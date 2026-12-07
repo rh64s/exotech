@@ -7,7 +7,6 @@ namespace App\MoonShine\Resources\Order;
 use App\Enums\OrderStatus;
 use App\MoonShine\Fields\FieldSet;
 use App\MoonShine\Resources\User\UserFields;
-use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Enum;
 use MoonShine\UI\Fields\ID;
@@ -16,9 +15,6 @@ use MoonShine\UI\Fields\Select;
 
 final class OrderFields extends FieldSet
 {
-    /**
-     * @var array<string, string>
-     */
     private const LABELS = [
         'id' => 'ID',
         'user_id' => 'Пользователь',
@@ -28,9 +24,6 @@ final class OrderFields extends FieldSet
         'updated_at' => 'Обновлён',
     ];
 
-    /**
-     * @return array<string, FieldContract>
-     */
     public static function make(): array
     {
         return [

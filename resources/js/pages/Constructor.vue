@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { frames } from '@/routes/catalog';
 import { create as createOrder } from '@/routes/orders';
@@ -74,15 +74,24 @@ watch(
     { flush: 'post' },
 );
 
-function slotRoute(slotId: number) {
-    return show(props.scheme.id, {
-        query: filterQuery({
-            ...props.filters,
-            types: [],
-            characteristic_values: [],
-            active_slot: slotId,
+function selectSlot(slotId: number): void {
+    router.visit(
+        show(props.scheme.id, {
+            query: filterQuery({
+                ...props.filters,
+                types: [],
+                characteristic_values: [],
+                active_slot: slotId,
+            }),
         }),
-    });
+        {
+            only: ['filters', 'items', 'facets', 'flash'],
+            reset: ['items'],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        },
+    );
 }
 
 function deleteScheme() {
@@ -196,18 +205,14 @@ function deleteScheme() {
                     :full="slot.installed.length >= slot.quantity"
                     :has-compatible-modules="facets.types.length > 0"
                 />
-                <Link
+                <button
                     v-else-if="!scheme.completed && activeSlot !== slot.id"
-                    :href="slotRoute(slot.id)"
-                    :only="['filters', 'items', 'facets', 'flash']"
-                    :reset="['items']"
-                    preserve-state
-                    preserve-scroll
-                    replace
+                    type="button"
                     class="btn btn-secondary justify-self-start"
+                    @click="selectSlot(slot.id)"
                 >
                     Выбрать модуль для крепления
-                </Link>
+                </button>
             </SlotCard>
         </section>
 

@@ -87,7 +87,6 @@ class OrderController extends Controller
         ]);
     }
 
-    /** @return array{id: int, scheme_name: ?string, price: string, quantity: int, status: string} */
     private function orderData(Order $order): array
     {
         return [

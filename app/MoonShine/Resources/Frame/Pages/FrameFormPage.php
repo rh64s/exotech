@@ -7,26 +7,15 @@ namespace App\MoonShine\Resources\Frame\Pages;
 use App\Models\Frame;
 use App\MoonShine\Fields\CharacteristicEditor;
 use App\MoonShine\Resources\Frame\FrameFields;
-use App\MoonShine\Resources\Frame\FrameResource;
 use App\MoonShine\Resources\FrameSlot\FrameSlotResource;
-use MoonShine\Contracts\UI\ComponentContract;
-use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Contracts\UI\FormBuilderContract;
 use MoonShine\Laravel\Fields\Relationships\HasMany;
 use MoonShine\Laravel\Pages\Crud\FormPage;
 use MoonShine\Support\ListOf;
-use MoonShine\UI\Components\FormBuilder;
 use MoonShine\UI\Components\Layout\Box;
-use Throwable;
 
-/**
- * @extends FormPage<FrameResource>
- */
 class FrameFormPage extends FormPage
 {
-    /**
-     * @return list<ComponentContract|FieldContract>
-     */
     protected function fields(): iterable
     {
         $frame = $this->getItem();
@@ -64,20 +53,11 @@ class FrameFormPage extends FormPage
             : route('moonshine.inventory.frames.store');
     }
 
-    /**
-     * @param  FormBuilder  $component
-     * @return FormBuilder
-     */
     protected function modifyFormComponent(FormBuilderContract $component): FormBuilderContract
     {
         return $component;
     }
 
-    /**
-     * @return list<ComponentContract>
-     *
-     * @throws Throwable
-     */
     protected function topLayer(): array
     {
         return [
@@ -85,11 +65,6 @@ class FrameFormPage extends FormPage
         ];
     }
 
-    /**
-     * @return list<ComponentContract>
-     *
-     * @throws Throwable
-     */
     protected function mainLayer(): array
     {
         return [
