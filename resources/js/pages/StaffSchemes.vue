@@ -26,7 +26,7 @@ const form = useForm({
     status: props.filters.status ?? '',
 });
 const statusOptions = [
-    { value: '', label: 'Все схемы' },
+    { value: '', label: 'Сборки' },
     { value: 'published', label: 'Опубликованные' },
     { value: 'unpublished', label: 'Не опубликованные' },
 ];
@@ -52,7 +52,7 @@ function filterSchemes() {
                 <p class="text-small font-semibold text-(--color-accent)">
                     Рабочий раздел
                 </p>
-                <h1 class="text-h2">Схемы</h1>
+                <h1 class="text-h2">Сборки</h1>
                 <p class="text-p text-(--color-second)">
                     Создавайте служебные сборки и публикуйте их в общем
                     каталоге.
